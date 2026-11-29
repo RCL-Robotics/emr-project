@@ -191,16 +191,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);paddi
 <section class="wrap">
   <h2 class="sec">Method overview</h2>
   <figure class="fig-card"><a href="assets/img/overview.jpg" target="_blank" rel="noopener"><img src="assets/img/overview.jpg" alt="EMR overview: human motions, one constrained kinematic optimization, locomotion, dexterous manipulation and whole-body HOI; offline floor, self-collision and object proxies with fixed-size pruning"></a>
-    <figcaption>Top: locomotion and dexterous manipulation share one constrained kinematic optimization and compose into whole-body HOI. Bottom: offline proxies replace online mesh queries: (a) orientation-bounded foot support points, (b) the closest capsule pair per link pair, (c) half-space planes on convex object parts. (d) Candidate constraints are pruned to a fixed size, so each clip compiles into one static CPU loop; the curves show sorted self-collision clearances with and without self-collision avoidance (SCA).</figcaption>
   </figure>
-  <ul class="points">
-    <li><b>One constrained kinematic optimization.</b> Every solve in all three tasks is a sequence of small quadratic programs: motion tracking and contact targets are soft least-squares objectives, floor, self-collision and object clearances are linearised constraints with penalised slack, and joint limits are bounds.</li>
-    <li><b>Floor support points.</b> Sole spheres miss the toes and heels when the ankle rotates. Fewer than 100 convex-hull points per foot bound the lowest foot point over all orientations to about 1&nbsp;mm; other links keep a few support points.</li>
-    <li><b>Link-pair capsules.</b> Each link is enclosed by a fitted capsule (two for each hand and foot). The closest points between capsule segments have a closed form, so each link pair adds one constraint row.</li>
-    <li><b>Convex object planes.</b> Each object is split offline into convex parts with at most 32 outer planes each. Clearance is a few dot products and never overestimates the true distance.</li>
-    <li><b>Fixed-size pruning.</b> Constraints that cannot reach their margin within one update are dropped, and each family keeps a fixed number of the closest, so every clip compiles into one static CPU loop.</li>
-    <li><b>Three tasks from one solver.</b> Locomotion holds stance feet in place without sliding. Dexterous hands match finger pads to the human contacts (hand-mesh mode) or keep the hand-object interaction mesh (keypoint mode). Whole-body HOI solves the hands first in the object frame, then their palm poses guide the body.</li>
-  </ul>
 </section>
 
 <div class="task-tabs" id="results">
