@@ -257,7 +257,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);paddi
   <h3 class="sub">Comparison with baselines</h3>
   <div class="card wide">
     <div class="methods-row"><span>Human (MANO)</span><span class="o">EMR hand mesh</span><span class="o">EMR keypoints</span><span>AnyTeleop-P</span><span>GeoRT</span><span>TopoRetarget</span><span id="dex-omni">OmniRetarget</span></div>
-    <video id="dex-main" muted loop playsinline autoplay preload="metadata" poster="assets/video/dex_sharpa_grab_scissors.jpg" src="assets/video/dex_sharpa_grab_scissors.mp4"></video>
+    <video id="dex-main" muted loop playsinline autoplay preload="metadata" poster="assets/video/dexcmp_sharpa_scissors.jpg" src="assets/video/dexcmp_sharpa_scissors.mp4"></video>
   </div>
   <div class="key"><span><i style="background:#db3330"></i>human contact / robot more than 2 mm inside the object</span><span><i style="background:#5c8fdb"></i>robot finger pads</span><span><i style="background:#9ec79e"></i>object (translucent)</span></div>
   <div class="picker tabs small" id="dex-clips"></div>
@@ -403,13 +403,12 @@ function clipPicker(pickerId, videoId, prefix, items, onSet){
   set(items[0][0]);
 }
 
-// HOI: four robots on the 17 real-size clips; EMR against the baselines.
+// HOI: four robots on 13 real-size clips; EMR against the baselines.
 const HOI = [['s1_cup_drink_1','GRAB','drink from a cup'],['s1_teapot_pour_1','GRAB','pour from a teapot'],['s1_toothpaste_squeeze_1','GRAB','squeeze toothpaste'],
   ['s1_eyeglasses_wear_1','GRAB','put on eyeglasses'],['s1_phone_call_1','GRAB','phone call'],['s1_stapler_staple_1','GRAB','staple'],
-  ['s1_camera_pass_1','GRAB','pass a camera'],['s1_mug_pass_1','GRAB','pass a mug'],['s1_spheresmall_lift','GRAB','lift a small ball'],
-  ['s1_waterbottle_pass_1','GRAB','pass a water bottle'],['s1_wineglass_offhand_1','GRAB','hand over a wine glass'],
+  ['s1_spheresmall_lift','GRAB','lift a small ball'],['s1_wineglass_offhand_1','GRAB','hand over a wine glass'],
   ['arctic_s01_laptop_use_03','ARCTIC','use a laptop'],['arctic_s02_espressomachine_use_02','ARCTIC','use an espresso machine'],
-  ['arctic_s01_ketchup_use_02','ARCTIC','squeeze ketchup'],['arctic_s01_microwave_grab_01','ARCTIC','hold a microwave'],
+  ['arctic_s01_microwave_grab_01','ARCTIC','hold a microwave'],
   ['arctic_s01_microwave_use_01','ARCTIC','open a microwave'],['arctic_s01_scissors_use_02','ARCTIC','use scissors']];
 const HOI_BASE = [['cup','G1 + SHARPA Wave','drink from a cup'],['phone','G1 + Dex5-1','phone call'],['teapot','H2 + SHARPA Wave','pour from a teapot'],['wineglass','H2 + Dex5-1','hand over a wine glass']];
 clipPicker('hoi-clips', 'hoi-main', 'hoi_robots4_', HOI);
