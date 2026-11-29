@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EMR: Extreme Motion Retargeting</title>
+<title>EMR: Efficient and High-Fidelity Motion Retargeting</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -145,7 +145,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);paddi
 
 <header class="wrap">
   <div class="wordmark">EMR</div>
-  <h1 class="title">Extreme Motion Retargeting: High-Speed Constrained Kinematics for Humanoids and Dexterous Hands</h1>
+  <h1 class="title">Efficient and High-Fidelity Motion Retargeting for Humanoids and Dexterous Hands</h1>
   <div class="authors">Author One<sup>1</sup> &nbsp; Author Two<sup>1</sup> &nbsp; Author Three<sup>2</sup> &nbsp; Author Four<sup>1</sup></div>
   <div class="affil"><sup>1</sup>Institution A &nbsp; <sup>2</sup>Institution B</div>
   <div class="links">
@@ -185,7 +185,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);paddi
 
 <section class="wrap narrow">
   <h2 class="sec">Abstract</h2>
-  <p class="just">Learning from large human motion datasets is a practical path toward capable humanoid robots, but transferring human motion to robot hardware requires kinematic retargeting across locomotion, dexterous manipulation, and whole-body human-object interaction (HOI). Most existing retargeters handle only one of these tasks and force a trade-off between speed and physical accuracy: fast inverse-kinematics solvers ignore contact and collision geometry, while contact-aware optimisers run at only a few frames per second. We present Extreme Motion Retargeting (EMR), a constrained-kinematics framework that casts every numerical solve in all three tasks as a sequence of quadratic subproblems over linearised geometric rows. Motion tracking and contact targets enter as soft least-squares objectives, while joint limits and floor, self-collision, and object non-penetration enter as elastic inequality constraints. Collision geometry comes from compact offline proxies used from coarse to fine, and each constraint family reduces to a fixed number of rows, so each clip compiles into a fast CPU loop. Across six datasets on two humanoids (Unitree G1, H2) and two dexterous hands (SHARPA Wave, Dex5-1), EMR runs one to two orders of magnitude faster than contact-aware baselines on a single CPU thread while improving retargeting quality across all three tasks, achieving near-zero foot-floor penetration, higher manipulation contact accuracy, and whole-body interaction with fewer penetrating frames and smoother motion. Code will be released upon acceptance.</p>
+  <p class="just">Large-scale human motion datasets offer a scalable path toward general-purpose humanoid robots, but transferring human demonstrations to robots requires kinematic retargeting for locomotion, dexterous manipulation, and whole-body human-object interaction (HOI). Most existing methods address a single domain and face a trade-off between speed and physical fidelity: fast retargeters ignore contact and collision geometry, whereas contact-aware optimizers run at a few frames per second. We present Efficient and High-Fidelity Motion Retargeting (EMR), a unified kinematic retargeting framework that solves all three tasks at high speed on a CPU. To avoid online mesh collision queries, EMR precomputes lightweight geometric proxies that yield compact linearized constraints and prunes them to a fixed budget. Across six datasets, two humanoids, and two dexterous hands, EMR runs many times faster than contact-aware baselines on a single CPU thread, keeps foot-floor penetration near zero, and clearly improves penetration-gated contact rates over the best geometry-agnostic baseline, providing higher-quality references for policy learning.</p>
 </section>
 
 <section class="wrap">
@@ -313,7 +313,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);paddi
 <section class="wrap narrow">
   <h2 class="sec">Citation</h2>
 <pre class="bib">@article{emr2026,
-  title   = {Extreme Motion Retargeting: High-Speed Constrained Kinematics
+  title   = {Efficient and High-Fidelity Motion Retargeting
              for Humanoids and Dexterous Hands},
   author  = {Author One and Author Two and Author Three and Author Four},
   journal = {arXiv},
