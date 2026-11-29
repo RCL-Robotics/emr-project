@@ -97,6 +97,10 @@ figcaption{font-size:calc(.9rem + 4pt);color:var(--ink-soft);margin-top:8px;text
 .methods-row{display:flex;justify-content:space-between;font:500 calc(.72rem + 4pt)/1.25 'Google Sans',sans-serif;color:var(--ink-soft);padding:6px 6px 0;gap:4px}
 .methods-row span{flex:1;text-align:center}
 .methods-row span.o{color:var(--accent2)}
+.key{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:10px 0 0;font:calc(.72rem + 4pt)/1.3 'Google Sans',sans-serif;color:var(--ink-soft)}
+.key i{display:inline-block;width:.9em;height:.9em;border-radius:3px;margin-right:6px;vertical-align:-1px}
+ul.points{max-width:860px;margin:22px auto 0;padding-left:1.2em;line-height:1.55}
+ul.points li{margin:6px 0}
 
 /* tables */
 .tbl-wrap{overflow-x:auto;margin-top:6px}
@@ -107,6 +111,7 @@ table.res th:first-child,table.res td:first-child{text-align:left}
 table.res td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
 table.res tr.ours td{background:var(--ours)}
 table.res tr.ours td:first-child{font-weight:600}
+table.res.many{font-size:calc(.8rem + 3pt)}table.res.many th{white-space:normal;padding:6px 5px;vertical-align:bottom}table.res.many td{padding:6px 5px}
 table.res u{text-decoration-thickness:1px;text-underline-offset:2px}
 
 /* speed bars */
@@ -129,7 +134,8 @@ footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);paddi
   .bar{grid-template-columns:1fr 56px;gap:2px 10px;margin:10px 0}.bar .name{grid-column:1/-1}
   section.wrap{padding-top:52px;padding-bottom:52px}section.wrap.pane{padding-top:36px}h3.sub{margin-top:40px}
   .wordmark{font-size:calc(3.4rem + 4pt)}.title{font-size:calc(1.4rem + 4pt)}
-  .stats,.grid4,.cmp{grid-template-columns:repeat(2,1fr)}
+  .stats,.grid4,.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat{padding:12px 8px 10px}.stat .lbl{white-space:normal}
   .grid2{grid-template-columns:1fr}
   .teaser .placeholder{grid-template-columns:repeat(3,1fr)}
 }
@@ -186,6 +192,14 @@ footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);paddi
   <h2 class="sec">Method overview</h2>
   <figure class="fig-card"><img src="assets/img/framework.jpg" alt="EMR framework">
   </figure>
+  <ul class="points">
+    <li><b>One solver for three tasks.</b> Locomotion, dexterous hands and whole-body interaction are all solved as a sequence of small quadratic programs: motion tracking and contact targets are soft objectives, joint limits and non-penetration are elastic constraints.</li>
+    <li><b>Whole-body floor contact.</b> Compact support points cover each foot sole over all orientations, and floor points on the other links keep hands, knees and the torso above the floor in falls, crawls and get-ups.</li>
+    <li><b>Capsule self-collision avoidance, on by default.</b> Each pair of links is a pair of capsules with one closed-form clearance, so limbs no longer pass through each other or through the body.</li>
+    <li><b>Objects as convex parts.</b> Every object is split into convex parts whose outer planes become linear constraints; articulated objects (ARCTIC) move part by part.</li>
+    <li><b>Two hands, one problem.</b> In bimanual clips both hands are solved against the same object at every step.</li>
+    <li><b>Fixed-size constraints.</b> Each step keeps a fixed number of the constraints closest to violation, so every clip compiles into one static CPU loop.</li>
+  </ul>
 </section>
 
 <div class="task-tabs" id="results">
@@ -201,8 +215,13 @@ footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);paddi
 <section class="wrap pane on" id="p-loco">
   <h2 class="sec">Locomotion retargeting</h2>
   <h3 class="sub">Comparison with baselines</h3>
-  <div class="tabs small" id="loco-clips"></div>
-  <div class="cmp" id="loco-grid" style="margin-top:12px"></div>
+  <div class="card wide">
+    <div class="methods-row"><span>Human (SOMA)</span><span class="o">EMR</span><span>GMR</span></div>
+    <video id="loco-base" muted loop playsinline preload="none" poster="assets/video/lococmp_fall.jpg" data-src="assets/video/lococmp_fall.mp4"></video>
+    <div class="methods-row"><span>UMR</span><span>OmniRetarget</span><span>SOMA-Retargeter</span></div>
+  </div>
+  <div class="key"><span><i style="background:#db3330"></i>robot below the floor</span><span><i style="background:#f28c1a"></i>two links of the robot inside each other</span><span><i style="background:#edcc1a"></i>foot floating while the human foot is planted</span></div>
+  <div class="picker tabs small" id="loco-base-clips"></div>
 
   <h3 class="sub">Two robots, one clip</h3>
   <div class="card wide">
@@ -219,12 +238,10 @@ footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);paddi
     <tbody>
       <tr class="ours"><td>EMR (SOMA)</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
       <tr class="ours"><td>EMR (SMPL-X)</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
-      <tr><td>GMR</td><td>96.7</td><td>770.5</td><td>19.3</td><td>29.8</td><td>10.3</td><td>3.41</td><td>620</td></tr>
-      <tr><td>UMR</td><td>60.8</td><td>71.6</td><td>1.04</td><td>0.09</td><td>12.2</td><td>1.25</td><td>112</td></tr>
-      <tr><td>ProtoMotions</td><td>74.9</td><td>862.4</td><td>31.5</td><td>25.4</td><td>17.7</td><td>9.42</td><td>312</td></tr>
-      <tr><td>PHC</td><td>108.6</td><td>1288.7</td><td>&lt;0.01</td><td>99.8</td><td>53.9</td><td>1.24</td><td>50</td></tr>
-      <tr><td>OmniRetarget</td><td>57.9</td><td>143.8</td><td>2.49</td><td>1.58</td><td>10.8</td><td>6.09</td><td>4.0</td></tr>
-      <tr><td>SOMA-Retargeter</td><td>58.7</td><td>292.9</td><td>65.9</td><td>0.03</td><td>5.5</td><td>6.18</td><td>34</td></tr>
+      <tr><td>GMR</td><td>96.7</td><td>770.5</td><td>19.3</td><td>29.8</td><td>10.3</td><td>3.41</td><td>665</td></tr>
+      <tr><td>UMR</td><td>60.8</td><td>71.6</td><td>1.04</td><td>0.09</td><td>12.2</td><td>1.25</td><td>110</td></tr>
+      <tr><td>OmniRetarget</td><td>57.9</td><td>143.8</td><td>2.49</td><td>1.58</td><td>10.8</td><td>6.09</td><td>4.5</td></tr>
+      <tr><td>SOMA-Retargeter</td><td>58.7</td><td>292.9</td><td>65.9</td><td>0.03</td><td>5.5</td><td>6.18</td><td>37</td></tr>
     </tbody>
   </table>
   </div>
@@ -239,9 +256,10 @@ footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);paddi
   </div>
   <h3 class="sub">Comparison with baselines</h3>
   <div class="card wide">
-    <div class="methods-row"><span>Human (MANO)</span><span class="o">EMR hand mesh</span><span class="o">EMR keypoints</span><span>DexPilot</span><span>AnyTeleop-K</span><span>GeoRT</span><span>TopoRetarget</span><span id="dex-omni">OmniRetarget</span></div>
+    <div class="methods-row"><span>Human (MANO)</span><span class="o">EMR hand mesh</span><span class="o">EMR keypoints</span><span>AnyTeleop-P</span><span>GeoRT</span><span>TopoRetarget</span><span id="dex-omni">OmniRetarget</span></div>
     <video id="dex-main" muted loop playsinline autoplay preload="metadata" poster="assets/video/dex_sharpa_grab_scissors.jpg" src="assets/video/dex_sharpa_grab_scissors.mp4"></video>
   </div>
+  <div class="key"><span><i style="background:#db3330"></i>human contact / robot more than 2 mm inside the object</span><span><i style="background:#5c8fdb"></i>robot finger pads</span><span><i style="background:#9ec79e"></i>object (translucent)</span></div>
   <div class="picker tabs small" id="dex-clips"></div>
 
   <h3 class="sub">Quantitative results</h3>
@@ -266,22 +284,23 @@ footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);paddi
 
   <h3 class="sub">Comparison with baselines</h3>
   <div class="card wide">
-    <div class="methods-row"><span>Human (SMPL-X, MANO)</span><span class="o">EMR</span><span>HOI-Retarget</span><span>OmniRetarget</span><span>OTRetarget (unofficial)</span></div>
-    <video id="hoi-base" muted loop playsinline preload="none" poster="assets/video/hoi_base_s1_cup_drink_1.jpg" data-src="assets/video/hoi_base_s1_cup_drink_1.mp4"></video>
+    <div class="methods-row"><span>Human (SMPL-X, MANO)</span><span class="o">EMR</span><span>HOI-Retarget</span><span>OmniRetarget</span><span>RoboKit</span><span>OTRetarget (unofficial)</span></div>
+    <video id="hoi-base" muted loop playsinline preload="none" poster="assets/video/hoicmp_cup.jpg" data-src="assets/video/hoicmp_cup.mp4"></video>
   </div>
+  <div class="key"><span><i style="background:#e61f1f"></i>object red: a hand more than 5 mm inside</span><span><i style="background:#f2e61a"></i>object yellow: the hand does not reach it</span></div>
   <div class="picker tabs small" id="hoi-base-clips"></div>
 
   <h3 class="sub">Quantitative results</h3>
   <div class="tbl-wrap">
-  <table class="res">
+  <table class="res many">
     <caption>GRAB, G1 + SHARPA Wave</caption>
-    <thead><tr><th>Method</th><th>Contact@2 &uarr;</th><th>Contact@5 &uarr;</th><th>Pen. frames &darr;</th><th>Max pen. &darr;</th><th>Body acc. &darr;</th><th>Success &uarr;</th><th>FPS &uarr;</th></tr></thead>
+    <thead><tr><th>Method</th><th>Contact@2 &uarr;</th><th>Contact@5 &uarr;</th><th>Pen. frames &darr;</th><th>Max pen. &darr;</th><th>Self pen. &darr;</th><th>Joint acc. &darr;</th><th>Limb dir. &darr;</th><th>Obj. drift &darr;</th><th>FPS &uarr;</th></tr></thead>
     <tbody>
-      <tr class="ours"><td>EMR</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
-      <tr><td>HOI-Retarget</td><td>15.3</td><td>24.0</td><td>74.1</td><td>36.3</td><td>2.33</td><td>0 / 32</td><td>10.0</td></tr>
-      <tr><td>OmniRetarget</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>6.05</td><td>0 / 32</td><td>0.5</td></tr>
-      <tr><td>RoboKit</td><td>8.8</td><td>12.4</td><td>72.7</td><td>36.2</td><td>75.68</td><td>0 / 32</td><td>2.0</td></tr>
-      <tr><td>OTRetarget (unofficial)</td><td>21.2</td><td>42.2</td><td>23.0</td><td>7.0</td><td>29.94</td><td>0 / 32</td><td>0.7</td></tr>
+      <tr class="ours"><td>EMR</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
+      <tr><td>HOI-Retarget</td><td>15.3</td><td>24.0</td><td>74.1</td><td>36.3</td><td>52.1</td><td>2.33</td><td>10.9</td><td>78</td><td>14.8</td></tr>
+      <tr><td>OmniRetarget</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>49.4</td><td>6.05</td><td>8.7</td><td>200</td><td>0.6</td></tr>
+      <tr><td>RoboKit</td><td>8.8</td><td>12.4</td><td>72.7</td><td>36.2</td><td>66.3</td><td>75.68</td><td>13.0</td><td>66</td><td>2.2</td></tr>
+      <tr><td>OTRetarget (unofficial)</td><td>21.2</td><td>42.2</td><td>23.0</td><td>7.0</td><td>8.1</td><td>29.94</td><td>11.1</td><td>230</td><td>0.9</td></tr>
     </tbody>
   </table>
   </div>
@@ -318,48 +337,40 @@ document.querySelectorAll('.tabs[data-group="task"] .tab').forEach(b => b.onclic
   observeVideos();
 });
 
-// Locomotion: same frame, eight methods.
-const LOCO_METHODS = [['human','Human (SOMA)'],['emr','EMR (ours)'],['gmr','GMR'],['omni','OmniRetarget'],['phc','PHC'],['proto','ProtoMotions'],['somart','SOMA-Retargeter'],['umr','UMR']];
-const LOCO_CLIPS = [['carry','Carry'],['crouch','Crouch'],['armsback','Arms back'],['fall','Fall'],['jump','Jump'],['sit','Sit'],['sprint','Sprint'],['walk','Walk']];
-function showLoco(c){
-  document.getElementById('loco-grid').innerHTML = LOCO_METHODS.map(([k,n]) =>
-    `<div class="card${k==='emr'?' ours':''}"><img loading="lazy" src="assets/img/loco_${c}_${k}.jpg" alt=""><div class="cap">${n}</div></div>`).join('');
-  document.querySelectorAll('#loco-clips .tab').forEach(t => t.classList.toggle('on', t.dataset.c === c));
-}
-document.getElementById('loco-clips').innerHTML = LOCO_CLIPS.map(([k,n]) => `<button class="tab" data-c="${k}">${n}</button>`).join('');
-document.querySelectorAll('#loco-clips .tab').forEach(t => t.onclick = () => showLoco(t.dataset.c));
-showLoco('carry');
+// Locomotion: EMR against the baselines on six clips.
+const LOCO_BASE = [['fall','LAFAN1, Unitree G1','fall and get up'],['jump','LAFAN1, Unitree G1','jumps'],['sprint','LAFAN1, Unitree G1','sprint'],
+  ['style','100STYLE, Unitree H2','cross-over walk'],['sit','BONES-SEED, Unitree H2','sit cross-legged'],['carry','BONES-SEED, Unitree H2','carry a heavy box']];
 
 // Dexterous: hand switch changes clips and table.
 const DEX = {
-  sharpa: {clips: [["dex_sharpa_grab_scissors", "GRAB", "scissors"],
-    ["dex_sharpa_grab_fryingpan", "GRAB", "frying pan"],
-    ["dex_sharpa_grab_hammer", "GRAB", "hammer"],
-    ["dex_sharpa_grab_teapot", "GRAB", "pour from a teapot"],
-    ["dex_sharpa_grab_flashlight", "GRAB", "flashlight"],
-    ["dex_sharpa_grab_wineglass", "GRAB", "drink from a wine glass"],
-    ["dex_sharpa_arctic_espresso", "ARCTIC", "espresso machine", 1],
-    ["dex_sharpa_arctic_laptop", "ARCTIC", "laptop", 1],
-    ["dex_sharpa_oakink2_lid", "OakInk2", "put on lid"],
-    ["dex_sharpa_oakink2_pour", "OakInk2", "pour"]],
-    cap: 'GRAB, SHARPA Wave',
+  sharpa: {clips: [["dexcmp_sharpa_scissors", "GRAB", "scissors"],
+    ["dexcmp_sharpa_teapot", "GRAB", "pour from a teapot"],
+    ["dexcmp_sharpa_wineglass", "GRAB", "drink from a wine glass"],
+    ["dexcmp_sharpa_espresso", "ARCTIC", "espresso machine (two hands)", 1],
+    ["dexcmp_sharpa_laptop", "ARCTIC", "laptop (two hands)", 1],
+    ["dexcmp_sharpa_fryingpan", "GRAB", "frying pan"],
+    ["dexcmp_sharpa_hammer", "GRAB", "hammer"],
+    ["dexcmp_sharpa_flashlight", "GRAB", "flashlight"],
+    ["dexcmp_sharpa_lid", "OakInk2", "put on a lid (two hands)"],
+    ["dexcmp_sharpa_pour", "OakInk2", "pour (two hands)"]],
+    cap: 'GRAB single hand, SHARPA Wave',
     rows: [['EMR (hand mesh)',1,'&ndash;','&ndash;','&ndash;','&ndash;','&ndash;','&ndash;'],['EMR (keypoints)',1,'&ndash;','&ndash;','&ndash;','&ndash;','&ndash;','&ndash;'],
-      ['DexPilot',0,'0.6','0.8','19.3','11.5','36.9','517'],['AnyTeleop-K',0,'0.7','1.1','12.9','9.3','32.1','682'],['AnyTeleop-P',0,'16.0','35.1','54.6','11.4','42.1','968'],
-      ['GeoRT',0,'0.5','1.0','18.3','13.5','42.2','4,648'],['TopoRetarget',0,'8.9','30.5','48.9','1.2','0.1','21'],['OmniRetarget',0,'14.2','43.8','52.8','1.0','1.5','4']]},
-  dex5: {clips: [["dex_dex5_grab_eyeglasses", "GRAB", "eyeglasses"],
-    ["dex_dex5_grab_pyramid", "GRAB", "pyramid"],
-    ["dex_dex5_grab_stapler", "GRAB", "stapler"],
-    ["dex_dex5_grab_toothpaste", "GRAB", "squeeze toothpaste"],
-    ["dex_dex5_grab_mug", "GRAB", "mug"],
-    ["dex_dex5_grab_binoculars", "GRAB", "binoculars"],
-    ["dex_dex5_arctic_ketchup", "ARCTIC", "ketchup bottle", 1],
-    ["dex_dex5_arctic_waffleiron", "ARCTIC", "waffle iron", 1],
-    ["dex_dex5_oakink2_place", "OakInk2", "place inside"],
-    ["dex_dex5_oakink2_beaker", "OakInk2", "heat a beaker"]],
-    cap: 'GRAB, Unitree Dex5-1',
+      ['AnyTeleop-P',0,'14.2','31.9','53.3','11.8','61.1','860'],['GeoRT',0,'0.7','1.1','20.1','13.1','60.1','4,578'],
+      ['TopoRetarget',0,'7.7','26.8','46.1','1.3','0.6','11'],['OmniRetarget',0,'14.0','42.9','50.3','4.4','2.6','2']]},
+  dex5: {clips: [["dexcmp_dex5_eyeglasses", "GRAB", "eyeglasses"],
+    ["dexcmp_dex5_mug", "GRAB", "mug"],
+    ["dexcmp_dex5_piggybank", "GRAB", "piggy bank (two hands)"],
+    ["dexcmp_dex5_ketchup", "ARCTIC", "ketchup bottle (two hands)", 1],
+    ["dexcmp_dex5_place", "OakInk2", "place inside (two hands)"],
+    ["dexcmp_dex5_pyramid", "GRAB", "pyramid"],
+    ["dexcmp_dex5_stapler", "GRAB", "stapler"],
+    ["dexcmp_dex5_toothpaste", "GRAB", "squeeze toothpaste"],
+    ["dexcmp_dex5_binoculars", "GRAB", "binoculars"],
+    ["dexcmp_dex5_waffleiron", "ARCTIC", "waffle iron (two hands)", 1]],
+    cap: 'GRAB two hands, Unitree Dex5-1',
     rows: [['EMR (hand mesh)',1,'&ndash;','&ndash;','&ndash;','&ndash;','&ndash;','&ndash;'],['EMR (keypoints)',1,'&ndash;','&ndash;','&ndash;','&ndash;','&ndash;','&ndash;'],
-      ['DexPilot',0,'11.9','18.6','53.3','11.6','48.9','471'],['AnyTeleop-K',0,'14.6','31.7','58.1','10.4','47.6','741'],['AnyTeleop-P',0,'11.7','23.4','55.9','13.6','46.4','983'],
-      ['GeoRT',0,'2.9','5.0','31.2','17.6','52.3','4,736'],['TopoRetarget',0,'5.9','21.9','44.0','1.3','0.1','5'],['OmniRetarget',0,'11.1','38.8','53.1','1.0','1.6','4']]}
+      ['AnyTeleop-P',0,'11.7','23.4','55.9','13.6','46.4','496'],['GeoRT',0,'2.9','5.0','31.2','17.6','52.3','2,223'],
+      ['TopoRetarget',0,'5.9','21.9','44.0','1.3','0.1','3'],['OmniRetarget',0,'11.1','38.8','53.1','1.0','1.6','2']]}
 };
 function setHand(h){
   const d = DEX[h];
@@ -367,7 +378,7 @@ function setHand(h){
   // OmniRetarget was not run on ARCTIC (articulated objects): its column is empty there
   clipPicker('dex-clips', 'dex-main', '', d.clips, id => {
     const c = d.clips.find(x => x[0] === id);
-    document.getElementById('dex-omni').textContent = c && c[3] ? 'OmniRetarget (not run on ARCTIC)' : 'OmniRetarget';
+    document.getElementById('dex-omni').textContent = c && c[3] ? 'OmniRetarget (not supported on ARCTIC)' : 'OmniRetarget';
   });
   document.getElementById('dex-cap').textContent = d.cap;
   document.querySelector('#dex-table tbody').innerHTML = d.rows.map(r => `<tr${r[1]?' class="ours"':''}><td>${r[0]}</td>${r.slice(2).map(x=>`<td>${x}</td>`).join('')}</tr>`).join('');
@@ -400,7 +411,7 @@ const HOI = [['s1_cup_drink_1','GRAB','drink from a cup'],['s1_teapot_pour_1','G
   ['arctic_s01_laptop_use_03','ARCTIC','use a laptop'],['arctic_s02_espressomachine_use_02','ARCTIC','use an espresso machine'],
   ['arctic_s01_ketchup_use_02','ARCTIC','squeeze ketchup'],['arctic_s01_microwave_grab_01','ARCTIC','hold a microwave'],
   ['arctic_s01_microwave_use_01','ARCTIC','open a microwave'],['arctic_s01_scissors_use_02','ARCTIC','use scissors']];
-const HOI_BASE = [['s1_cup_drink_1','GRAB','drink from a cup'],['s1_mug_pass_1','GRAB','pass a mug']];
+const HOI_BASE = [['cup','G1 + SHARPA Wave','drink from a cup'],['phone','G1 + Dex5-1','phone call'],['teapot','H2 + SHARPA Wave','pour from a teapot'],['wineglass','H2 + Dex5-1','hand over a wine glass']];
 clipPicker('hoi-clips', 'hoi-main', 'hoi_robots4_', HOI);
 
 // Locomotion: SOMA human, G1 and H2 (EMR) on one clip.
@@ -425,13 +436,14 @@ const LOCO_VIDS = [["lafan1_dance", "LAFAN1", "dance"],
   ["bones_cheer", "BONES-SEED", "stadium cheer"],
   ["bones_boxing", "BONES-SEED", "shadow boxing"]];
 clipPicker('loco-vids', 'loco-main', 'loco_', LOCO_VIDS);
-clipPicker('hoi-base-clips', 'hoi-base', 'hoi_base_', HOI_BASE);
+clipPicker('hoi-base-clips', 'hoi-base', 'hoicmp_', HOI_BASE);
+clipPicker('loco-base-clips', 'loco-base', 'lococmp_', LOCO_BASE);
 
 // Speed bars: one log scale shared by the three tasks (EMR left blank for now).
 const SPEED = {
-  'bars-loco': [['EMR',null,1],['GMR',620],['ProtoMotions',312],['UMR',112],['PHC',50],['SOMA-Retargeter',34],['OmniRetarget',4.0]],
-  'bars-dex': [['EMR',null,1],['GeoRT',4648],['AnyTeleop-P',968],['AnyTeleop-K',682],['DexPilot',517],['TopoRetarget',21],['OmniRetarget',4]],
-  'bars-hoi': [['EMR',null,1],['HOI-Retarget',10.0],['RoboKit',2.0],['OTRetarget (unofficial)',0.7],['OmniRetarget',0.5]]
+  'bars-loco': [['EMR',null,1],['GMR',665],['UMR',110],['SOMA-Retargeter',37],['OmniRetarget',4.5]],
+  'bars-dex': [['EMR',null,1],['GeoRT',4578],['AnyTeleop-P',860],['TopoRetarget',11],['OmniRetarget',2]],
+  'bars-hoi': [['EMR',null,1],['HOI-Retarget',14.8],['RoboKit',2.2],['OTRetarget (unofficial)',0.9],['OmniRetarget',0.6]]
 };
 const lo = Math.log10(0.1), hi = Math.log10(10000);
 Object.entries(SPEED).forEach(([id, rows]) => {
