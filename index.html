@@ -227,7 +227,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);paddi
   <div class="tbl-wrap">
   <table class="res">
     <caption>LAFAN1, Unitree G1</caption>
-    <thead><tr><th>Method</th><th>MPJPE &darr;</th><th>g-MPJPE &darr;</th><th>Foot pen. &darr;</th><th>Float &darr;</th><th>Slide &darr;</th><th>Self-pen. &darr;</th><th>FPS &uarr;</th></tr></thead>
+    <thead><tr><th>Method</th><th>MPJPE &darr;</th><th>g-MPJPE &darr;</th><th>Foot@2 &darr;</th><th>Float &darr;</th><th>Slide &darr;</th><th>Self@10 &darr;</th><th>FPS &uarr;</th></tr></thead>
     <tbody>
       <tr class="ours"><td>EMR (SOMA)</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
       <tr class="ours"><td>EMR (SMPL-X)</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
@@ -249,17 +249,17 @@ footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);paddi
   </div>
   <h3 class="sub">Comparison with baselines</h3>
   <div class="card wide">
-    <div class="methods-row"><span>Human (MANO)</span><span class="o">EMR hand mesh</span><span class="o">EMR keypoints</span><span>AnyTeleop-P</span><span>GeoRT</span><span>TopoRetarget</span><span id="dex-omni">OmniRetarget</span></div>
+    <div class="methods-row"><span>Human (MANO)</span><span class="o">EMR (HM)</span><span class="o">EMR (KP)</span><span>AnyTeleop-P</span><span>GeoRT</span><span>TopoRetarget</span><span id="dex-omni">OmniRetarget</span></div>
     <video id="dex-main" muted loop playsinline autoplay preload="metadata" poster="assets/video/dexcmp_sharpa_scissors.jpg" src="assets/video/dexcmp_sharpa_scissors.mp4"></video>
   </div>
-  <div class="key"><span><i style="background:#db3330"></i>human contact / robot more than 2 mm inside the object</span><span><i style="background:#5c8fdb"></i>robot finger pads</span><span><i style="background:#9ec79e"></i>object (translucent)</span></div>
+  <div class="key"><span><i style="background:#db3330"></i>human contact / robot more than 2 mm inside the object</span><span><i style="background:#5c8fdb"></i>robot finger pads</span><span><i style="background:#9ec79e"></i>object (translucent)</span><span>HM: Hand mesh + Object mesh; KP: Keypoints + Object mesh</span></div>
   <div class="picker tabs small" id="dex-clips"></div>
 
   <h3 class="sub">Quantitative results</h3>
   <div class="tbl-wrap">
   <table class="res" id="dex-table">
     <caption id="dex-cap"></caption>
-    <thead><tr><th>Method</th><th>Contact@2 &uarr;</th><th>Contact@5 &uarr;</th><th>F1 &uarr;</th><th>Max pen. &darr;</th><th>Pen. frames &darr;</th><th>FPS &uarr;</th></tr></thead>
+    <thead><tr><th>Method</th><th>C@2/P3 &uarr;</th><th>C@5/P2 &uarr;</th><th>F1@5 &uarr;</th><th>Max &darr;</th><th>Pen@2 &darr;</th><th>FPS &uarr;</th></tr></thead>
     <tbody></tbody>
   </table>
   </div>
@@ -287,7 +287,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);paddi
   <div class="tbl-wrap">
   <table class="res many">
     <caption>GRAB, G1 + SHARPA Wave</caption>
-    <thead><tr><th>Method</th><th>Contact@2 &uarr;</th><th>Contact@5 &uarr;</th><th>Pen. frames &darr;</th><th>Max pen. &darr;</th><th>Self pen. &darr;</th><th>Joint acc. &darr;</th><th>Limb dir. &darr;</th><th>Obj. drift &darr;</th><th>FPS &uarr;</th></tr></thead>
+    <thead><tr><th>Method</th><th>C@2/P3 &uarr;</th><th>C@5/P2 &uarr;</th><th>Pen@2 &darr;</th><th>Max &darr;</th><th>Self pen. &darr;</th><th>Joint acc. &darr;</th><th>Limb dir. &darr;</th><th>Drift &darr;</th><th>FPS &uarr;</th></tr></thead>
     <tbody>
       <tr class="ours"><td>EMR</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
       <tr><td>HOI-Retarget</td><td>15.3</td><td>24.0</td><td>74.1</td><td>36.3</td><td>52.1</td><td>2.33</td><td>10.9</td><td>78</td><td>14.8</td></tr>
@@ -313,7 +313,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);paddi
 <section class="wrap narrow">
   <h2 class="sec">Citation</h2>
 <pre class="bib">@article{emr2026,
-  title   = {Efficient and High-Fidelity Motion Retargeting
+  title   = {EMR: Efficient and High-Fidelity Motion Retargeting
              for Humanoids and Dexterous Hands},
   author  = {Author One and Author Two and Author Three and Author Four},
   journal = {arXiv},
@@ -347,7 +347,7 @@ const DEX = {
     ["dexcmp_sharpa_lid", "OakInk2", "put on a lid (two hands)"],
     ["dexcmp_sharpa_pour", "OakInk2", "pour (two hands)"]],
     cap: 'GRAB single hand, SHARPA Wave',
-    rows: [['EMR (hand mesh)',1,'&ndash;','&ndash;','&ndash;','&ndash;','&ndash;','&ndash;'],['EMR (keypoints)',1,'&ndash;','&ndash;','&ndash;','&ndash;','&ndash;','&ndash;'],
+    rows: [['EMR (HM)',1,'&ndash;','&ndash;','&ndash;','&ndash;','&ndash;','&ndash;'],['EMR (KP)',1,'&ndash;','&ndash;','&ndash;','&ndash;','&ndash;','&ndash;'],
       ['AnyTeleop-P',0,'14.2','31.9','53.3','11.8','61.1','860'],['GeoRT',0,'0.7','1.1','20.1','13.1','60.1','4,578'],
       ['TopoRetarget',0,'7.7','26.8','46.1','1.3','0.6','11'],['OmniRetarget',0,'14.0','42.9','50.3','4.4','2.6','2']]},
   dex5: {clips: [["dexcmp_dex5_eyeglasses", "GRAB", "eyeglasses"],
@@ -361,7 +361,7 @@ const DEX = {
     ["dexcmp_dex5_binoculars", "GRAB", "binoculars"],
     ["dexcmp_dex5_waffleiron", "ARCTIC", "waffle iron (two hands)", 1]],
     cap: 'GRAB two hands, Unitree Dex5-1',
-    rows: [['EMR (hand mesh)',1,'&ndash;','&ndash;','&ndash;','&ndash;','&ndash;','&ndash;'],['EMR (keypoints)',1,'&ndash;','&ndash;','&ndash;','&ndash;','&ndash;','&ndash;'],
+    rows: [['EMR (HM)',1,'&ndash;','&ndash;','&ndash;','&ndash;','&ndash;','&ndash;'],['EMR (KP)',1,'&ndash;','&ndash;','&ndash;','&ndash;','&ndash;','&ndash;'],
       ['AnyTeleop-P',0,'11.7','23.4','55.9','13.6','46.4','496'],['GeoRT',0,'2.9','5.0','31.2','17.6','52.3','2,223'],
       ['TopoRetarget',0,'5.9','21.9','44.0','1.3','0.1','3'],['OmniRetarget',0,'11.1','38.8','53.1','1.0','1.6','2']]}
 };
