@@ -11,19 +11,25 @@
   --page:#faf9f6; --ink:#363636; --ink-soft:#6b6b6b; --rule:#e4e1d9; --card:#ffffff;
   --ours:#f1e9d9; --pill:#363636; --pill-ink:#ffffff; --accent:#2f6fb2; --accent2:#e0662f;
   --chip:#f1efe9; --shadow:0 1px 3px rgb(0 0 0 / 10%);
+  /* type: Google Sans (--head) for headings, buttons, tabs, table titles and stat numbers; Noto Sans (--body) for all
+     reading text incl. captions, legends, labels and tables; Roboto Mono only for the BibTeX block */
+  --head:'Google Sans',sans-serif; --body:'Noto Sans',sans-serif;
+  --fs-h1:calc(2.1rem + 4pt); --fs-h2:calc(2rem + 4pt); --fs-h3:calc(1.15rem + 4pt);
+  --fs-body:calc(1rem + 4pt); --fs-small:calc(.875rem + 4pt);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--page);color:var(--ink);font-family:'Noto Sans',sans-serif;font-size:calc(16px + 4pt);line-height:1.6}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--body);font-size:var(--fs-body);line-height:1.6}
+b,strong{font-weight:600}
 .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
 .narrow{max-width:860px;margin:0 auto}
-h1,h2,h3{font-family:'Google Sans',sans-serif;font-weight:500;color:#292929;margin:0}
+h1,h2,h3{font-family:var(--head);font-weight:500;line-height:1.25;color:#292929;margin:0}
 /* sections are spaced apart and split by a hairline; the result panes sit under the sticky task tabs instead */
 section.wrap{padding-top:76px;padding-bottom:76px}
 section:not(.pane){border-top:1px solid var(--rule)}
 section.wrap.pane{padding-top:48px}
-h2.sec{font-size:calc(2rem + 4pt);text-align:center;margin-bottom:30px}
-h3.sub{font-size:calc(1.15rem + 4pt);text-align:center;color:var(--ink-soft);font-weight:400;margin:52px 0 14px}
+h2.sec{font-size:var(--fs-h2);text-align:center;margin-bottom:30px}
+h3.sub{font-size:var(--fs-h3);text-align:center;color:var(--ink-soft);font-weight:400;margin:52px 0 14px}
 h2.sec + h3.sub{margin-top:0}
 
 /* header */
@@ -33,101 +39,99 @@ header.wrap{text-align:center;padding:28px 16px 56px;min-height:100vh;min-height
 .scroll-cue svg{width:28px;height:28px;display:block;fill:none;stroke:currentColor;stroke-width:2}
 @keyframes cue{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,6px)}}
 @media (prefers-reduced-motion:reduce){.scroll-cue{animation:none}}
-.wordmark{font-family:'Google Sans',sans-serif;font-weight:700;font-size:calc(5.2rem + 4pt);letter-spacing:-.02em;line-height:1;
+.wordmark{font-family:var(--head);font-weight:700;font-size:calc(5.2rem + 4pt);letter-spacing:-.02em;line-height:1;
   background:linear-gradient(100deg,#1d4f91 0%,#2f6fb2 35%,#e0662f 70%,#c43c2b 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.title{font-size:calc(2.1rem + 4pt);line-height:1.25;margin:10px auto 0;max-width:1060px;color:#4a4a4a;font-weight:400}
-.authors{margin-top:16px;color:var(--accent);font-size:calc(1.05rem + 4pt)}
-.affil{color:var(--ink-soft);font-size:calc(.9rem + 4pt);margin-top:4px}
+.title{font-size:var(--fs-h1);line-height:1.25;margin:10px auto 0;max-width:1060px;color:#4a4a4a;font-weight:400}
+.authors{margin-top:16px;color:var(--accent);font-size:var(--fs-h3);line-height:1.5}
+.affil{color:var(--ink-soft);font-size:var(--fs-small);line-height:1.5;margin-top:4px}
 .nw{white-space:nowrap}
 .logos{display:flex;gap:28px;justify-content:center;align-items:center;margin-top:14px}.logos img{height:52px;width:auto}
 .links{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
-.pill{display:inline-flex;align-items:center;gap:6px;background:var(--pill);color:var(--pill-ink);border-radius:999px;padding:7px 16px;font:500 calc(.95rem + 4pt) 'Google Sans',sans-serif;text-decoration:none}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--pill);color:var(--pill-ink);border-radius:999px;padding:7px 16px;font:500 var(--fs-body)/1.3 var(--head);text-decoration:none}
 .pill svg{width:16px;height:16px;fill:currentColor}
 
 /* teaser */
 .teaser{margin:22px auto 0;width:fit-content;max-width:100%;border-radius:6px;overflow:hidden;background:#1f1f22;box-shadow:var(--shadow)}
-/* on a short window the cover shrinks so title, cover, TL;DR and the stat cards fit one screen */
+/* on a short window the cover shrinks so title, cover and the stat cards fit one screen */
 .teaser img{display:block;max-width:100%;height:auto;max-height:max(200px,calc(100svh - 640px))}
 .teaser .placeholder{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:#f4f4f2}
 .teaser .placeholder img{aspect-ratio:4/3;object-fit:cover;background:#f4f4f2}
-.tldr{margin:14px 0 0;font-size:calc(.98rem + 4pt)}
-.tldr b{font-family:'Google Sans',sans-serif}
 
 /* speed strip */
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
 .stat{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:14px 14px 12px;text-align:center}
-.stat .num{font:700 calc(1.45rem + 4pt)/1.15 'Google Sans',sans-serif;color:#292929;white-space:nowrap}
-.stat .num small{font-size:calc(1rem + 4pt);font-weight:500;color:var(--ink-soft)}
-.stat .lbl{font-size:calc(.82rem + 4pt);color:var(--ink-soft);margin-top:4px}
+.stat .num{font:700 calc(1.45rem + 4pt)/1.25 var(--head);color:#292929;white-space:nowrap}
+.stat .num small{font-size:var(--fs-body);font-weight:500;color:var(--ink-soft)}
+.stat .lbl{font-size:var(--fs-small);line-height:1.5;color:var(--ink-soft);margin-top:4px}
 
 /* news */
 .news{list-style:none;padding:0;margin:0}
 .news li{padding:6px 0;border-bottom:1px dashed var(--rule)}
-.news b{font-family:'Roboto Mono',monospace;font-weight:500;font-size:calc(.9rem + 4pt);margin-right:8px}
+.news b{font-weight:600;margin-right:8px}
 
 video.demo{display:block;width:100%;aspect-ratio:16/9;background:#1f1f22;border-radius:6px;box-shadow:var(--shadow)}
-.video-ph{aspect-ratio:16/9;background:#292929;border-radius:6px;display:grid;place-items:center;color:#aaa69d;font-family:'Roboto Mono',monospace}
+.video-ph{aspect-ratio:16/9;background:#292929;border-radius:6px;display:grid;place-items:center;color:#aaa69d}
 p.just{text-align:justify}
 figure{margin:0}
-figcaption{font-size:calc(.9rem + 4pt);color:var(--ink-soft);margin-top:8px;text-align:justify}
+figcaption{font-size:var(--fs-small);line-height:1.5;color:var(--ink-soft);margin-top:8px;text-align:justify}
 .fig-card{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:10px}
 .fig-card img{display:block;width:100%}
 
 /* tabs */
 .tabs{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
-.tab{border:1px solid var(--rule);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 16px;font:500 calc(.95rem + 4pt) 'Google Sans',sans-serif;cursor:pointer}
+.tab{border:1px solid var(--rule);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 16px;font:500 var(--fs-body)/1.3 var(--head);cursor:pointer}
 .tab.on{background:var(--pill);color:#fff;border-color:var(--pill)}
-.tabs.small .tab{padding:3px 12px;font-size:calc(.85rem + 4pt);background:#fff}
+.tabs.small .tab{padding:3px 12px;font-size:var(--fs-small);background:#fff}
 .tabs.small .tab.on{background:#4a4a4a;border-color:#4a4a4a}
 .task-tabs{position:sticky;top:0;z-index:5;background:rgb(250 249 246 / 92%);backdrop-filter:blur(4px);padding:10px 0;border-bottom:1px solid var(--rule)}
 .pane{display:none}.pane.on{display:block}
 /* clip picker: one row of chips per dataset, the dataset name leading the row */
 .picker{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:12px}
 .picker .row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}
-.picker .grp{font:600 calc(.72rem + 4pt) 'Google Sans',sans-serif;color:var(--ink-soft);margin-right:4px;letter-spacing:.02em}
+.picker .grp{font:500 var(--fs-small)/1.25 var(--body);color:var(--ink-soft);margin-right:4px}
 
 /* method grid (loco stills) */
 .cmp{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .card{background:var(--card);border-radius:6px;box-shadow:var(--shadow);overflow:hidden}
 .card img,.card video{display:block;width:100%;background:#f4f4f2}
-.card .cap{font-size:calc(.85rem + 4pt);text-align:center;padding:6px 6px 8px;color:#4a4a4a}
+.card .cap{font-size:var(--fs-small);text-align:center;padding:6px 6px 8px;color:#4a4a4a}
 .card.ours{outline:2px solid var(--accent2);outline-offset:-2px}
 .card.ours .cap{font-weight:600;color:#292929}
 .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .wide .cap{text-align:left;padding-left:10px}
-.methods-row{display:flex;justify-content:space-between;font:500 calc(.72rem + 4pt)/1.25 'Google Sans',sans-serif;color:var(--ink-soft);padding:6px 6px 0;gap:4px}
+.methods-row{display:flex;justify-content:space-between;font:500 var(--fs-small)/1.25 var(--body);color:var(--ink-soft);padding:6px 6px 0;gap:4px}
 .methods-row span{flex:1;text-align:center}
 .methods-row span.o{color:var(--accent2)}
-.key{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:10px 0 0;font:calc(.72rem + 4pt)/1.3 'Google Sans',sans-serif;color:var(--ink-soft)}
+.key{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:10px 0 0;font:var(--fs-small)/1.25 var(--body);color:var(--ink-soft)}
 .key i{display:inline-block;width:.9em;height:.9em;border-radius:3px;margin-right:6px;vertical-align:-1px}
 ul.points{max-width:860px;margin:22px auto 0;padding-left:1.2em;line-height:1.55}
 ul.points li{margin:6px 0}
 
 /* tables */
 .tbl-wrap{overflow-x:auto;margin-top:6px}
-table.res{border-collapse:collapse;width:100%;font-size:calc(.86rem + 4pt);background:transparent}
-table.res caption{caption-side:top;font:500 calc(1rem + 4pt) 'Google Sans',sans-serif;color:#292929;padding-bottom:8px}
+table.res{border-collapse:collapse;width:100%;font-size:var(--fs-small);line-height:1.5;background:transparent}
+table.res caption{caption-side:top;font:500 var(--fs-body)/1.3 var(--head);color:#292929;padding-bottom:8px}
 table.res th{font-weight:500;color:#4a4a4a;border-bottom:1px solid #8a8a8a;padding:6px 8px;text-align:center;white-space:nowrap}
 table.res th:first-child,table.res td:first-child{text-align:left}
 table.res td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
 table.res tr.ours td{background:var(--ours)}
 table.res tr.ours td:first-child{font-weight:600}
-table.res.many{font-size:calc(.8rem + 3pt)}table.res.many th{white-space:normal;padding:6px 5px;vertical-align:bottom}table.res.many td{padding:6px 5px}
+table.res.many th{white-space:normal;padding:6px 5px;vertical-align:bottom}table.res.many td{padding:6px 5px}
 table.res .ck{color:#262626}table.res .cx{color:#b5b5b5}
 table.res u{text-decoration-thickness:1px;text-underline-offset:2px}
 
 /* speed bars */
 .bars{max-width:760px;margin:0 auto}
-.bar{display:grid;grid-template-columns:240px 1fr 70px;align-items:center;gap:10px;margin:7px 0;font-size:calc(.9rem + 4pt)}
+.bar{display:grid;grid-template-columns:240px 1fr 70px;align-items:center;gap:10px;margin:7px 0;font-size:var(--fs-small);line-height:1.5}
 .bar .track{background:#f1efe9;border-radius:4px;height:18px;overflow:hidden}
 .bar .fill{height:100%;background:#aaa69d;border-radius:4px}
 .bar.o .fill{background:var(--accent2)}
 .bar.o .name{font-weight:600}
 .bar .v{text-align:right;font-variant-numeric:tabular-nums}
 
-pre.bib{background:#f1efe9;border-radius:6px;padding:14px;font:calc(13px + 4pt)/1.5 'Roboto Mono',monospace;overflow-x:auto}
-footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);padding:24px 0 40px}
+pre.bib{background:#f1efe9;border-radius:6px;padding:14px;font:var(--fs-small)/1.5 'Roboto Mono',monospace;overflow-x:auto}
+footer{text-align:center;color:var(--ink-soft);font-size:var(--fs-small);padding:24px 0 40px}
 
 @media (max-width:760px){
   /* phones: one swipeable chip row per dataset; method names above the videos in a smaller size so they fit their columns */
@@ -136,7 +140,9 @@ footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);paddi
   .methods-row{font-size:.62rem;padding:4px 2px 0;gap:2px}
   .bar{grid-template-columns:1fr 56px;gap:2px 10px;margin:10px 0}.bar .name{grid-column:1/-1}
   section.wrap{padding-top:52px;padding-bottom:52px}section.wrap.pane{padding-top:36px}h3.sub{margin-top:40px}
-  .wordmark{font-size:calc(3.4rem + 4pt)}.title{font-size:calc(1.4rem + 4pt)}
+  .wordmark{font-size:calc(3.4rem + 4pt)}:root{--fs-h1:calc(1.4rem + 4pt);--fs-small:calc(.75rem + 4pt)}
+  /* justified text leaves wide gaps in a phone-width column */
+  p.just,figcaption{text-align:left}
   .stats,.grid4,.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}
   .stat{padding:12px 8px 10px}.stat .num{white-space:normal;font-size:calc(1.2rem + 4pt)}
   .grid2{grid-template-columns:1fr}
@@ -163,13 +169,12 @@ footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);paddi
   <div class="teaser" id="teaser">
     <img src="assets/img/cover_emr.jpg" alt="Unitree G1 and H2 results (locomotion and whole-body human-object interaction) standing in formation to spell EMR, with SHARPA Wave and Unitree Dex5-1 hands holding objects in a row in front">
   </div>
-  <p class="tldr" style="text-align:center"><b>TL;DR</b> One solver for humanoid locomotion, dexterous hands and whole-body human-object interaction.</p>
 
   <div class="stats">
     <div class="stat"><div class="num"><span class="nw">1,302&ndash;1,823</span> <small>FPS</small></div><div class="lbl">Locomotion</div></div>
     <div class="stat"><div class="num"><span class="nw">68&ndash;1,282</span> <small>FPS</small></div><div class="lbl">Dexterous hands</div></div>
     <div class="stat"><div class="num"><span class="nw">120&ndash;141</span> <small>FPS</small></div><div class="lbl">Whole-body HOI</div></div>
-    <div class="stat"><div class="num">8&ndash;600&times;</div><div class="lbl">faster than contact-aware baselines</div></div>
+    <div class="stat"><div class="num">8&ndash;600&times;</div><div class="lbl">faster than <span class="nw">contact-aware</span> baselines</div></div>
   </div>
   <a class="scroll-cue" href="#news" aria-label="Scroll to the rest of the page"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></a>
 </header>
@@ -190,7 +195,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);paddi
 
 <section class="wrap narrow">
   <h2 class="sec">Abstract</h2>
-  <p class="just">Large-scale human motion datasets offer a scalable path toward general-purpose humanoid robots, but transferring human demonstrations to robot embodiments requires kinematic retargeting for locomotion, dexterous manipulation, and whole-body human-object interaction (HOI). Most existing methods address a single domain and face a trade-off between speed and physical fidelity: fast retargeters ignore contact and collision geometry, whereas contact-aware optimizers run at a few frames per second. We present Efficient and High-Fidelity Motion Retargeting (EMR), a unified kinematic retargeting framework that efficiently solves all three tasks on a CPU. To avoid costly online mesh collision queries, EMR precomputes lightweight geometric proxies to construct compact linearized constraints and prunes them to maintain a fixed computational budget. Across six datasets, two humanoids, and two dexterous hands, EMR runs 8&ndash;600&times; faster than contact-aware baselines on a single CPU thread, cuts foot-penetration frames by 2.5&ndash;9.5 percentage points to zero, and improves penetration-gated contact rates by 18&ndash;30 percentage points over the best geometry-agnostic dexterous method, providing substantially higher-quality references for robot policy learning. <i>Code will be fully open-sourced to benefit the research community.</i></p>
+  <p class="just">Large-scale human motion datasets offer a scalable path toward general-purpose humanoid robots, but transferring human demonstrations to robot embodiments requires kinematic retargeting for locomotion, dexterous manipulation, and whole-body human-object interaction (HOI). Most existing methods address a single domain and face a trade-off between speed and physical fidelity: fast retargeters ignore contact and collision geometry, whereas contact-aware optimizers run at a few frames per second. We present Efficient and High-Fidelity Motion Retargeting (EMR), a unified kinematic retargeting framework that efficiently solves all three tasks on a CPU. To avoid costly online mesh collision queries, EMR precomputes lightweight geometric proxies to construct compact linearized constraints and prunes them to maintain a fixed computational budget. Across six datasets, two humanoids, and two dexterous hands, EMR runs 8&ndash;600&times; faster than contact-aware baselines on a single CPU thread, cuts foot-penetration frames by 2.5&ndash;9.5 percentage points to zero, and improves penetration-gated contact rates by 18&ndash;30 percentage points over the best geometry-agnostic dexterous method, providing substantially higher-quality references for robot policy learning.</p>
 </section>
 
 <section class="wrap">
