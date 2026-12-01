@@ -38,6 +38,8 @@ header.wrap{text-align:center;padding:28px 16px 56px;min-height:100vh;min-height
 .title{font-size:calc(2.1rem + 4pt);line-height:1.25;margin:10px auto 0;max-width:1060px;color:#4a4a4a;font-weight:400}
 .authors{margin-top:16px;color:var(--accent);font-size:calc(1.05rem + 4pt)}
 .affil{color:var(--ink-soft);font-size:calc(.9rem + 4pt);margin-top:4px}
+.nw{white-space:nowrap}
+.logos{display:flex;gap:28px;justify-content:center;align-items:center;margin-top:14px}.logos img{height:52px;width:auto}
 .links{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
 .pill{display:inline-flex;align-items:center;gap:6px;background:var(--pill);color:var(--pill-ink);border-radius:999px;padding:7px 16px;font:500 calc(.95rem + 4pt) 'Google Sans',sans-serif;text-decoration:none}
 .pill svg{width:16px;height:16px;fill:currentColor}
@@ -52,11 +54,11 @@ header.wrap{text-align:center;padding:28px 16px 56px;min-height:100vh;min-height
 .tldr b{font-family:'Google Sans',sans-serif}
 
 /* speed strip */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
 .stat{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:14px 14px 12px;text-align:center}
-.stat .num{font:700 calc(1.9rem + 4pt)/1.1 'Google Sans',sans-serif;color:#292929}
+.stat .num{font:700 calc(1.45rem + 4pt)/1.15 'Google Sans',sans-serif;color:#292929;white-space:nowrap}
 .stat .num small{font-size:calc(1rem + 4pt);font-weight:500;color:var(--ink-soft)}
-.stat .lbl{white-space:nowrap;font-size:calc(.82rem + 4pt);color:var(--ink-soft);margin-top:4px}
+.stat .lbl{font-size:calc(.82rem + 4pt);color:var(--ink-soft);margin-top:4px}
 
 /* news */
 .news{list-style:none;padding:0;margin:0}
@@ -136,7 +138,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);paddi
   section.wrap{padding-top:52px;padding-bottom:52px}section.wrap.pane{padding-top:36px}h3.sub{margin-top:40px}
   .wordmark{font-size:calc(3.4rem + 4pt)}.title{font-size:calc(1.4rem + 4pt)}
   .stats,.grid4,.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .stat{padding:12px 8px 10px}.stat .lbl{white-space:normal}
+  .stat{padding:12px 8px 10px}.stat .num{white-space:normal;font-size:calc(1.2rem + 4pt)}
   .grid2{grid-template-columns:1fr}
   .teaser .placeholder{grid-template-columns:repeat(3,1fr)}
 }
@@ -147,12 +149,14 @@ footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);paddi
 <header class="wrap">
   <div class="wordmark">EMR</div>
   <h1 class="title">Efficient and High-Fidelity Motion Retargeting for Humanoids and Dexterous Hands</h1>
-  <div class="authors">Author One<sup>1</sup> &nbsp; Author Two<sup>1</sup> &nbsp; Author Three<sup>2</sup> &nbsp; Author Four<sup>1</sup></div>
-  <div class="affil"><sup>1</sup>Institution A &nbsp; <sup>2</sup>Institution B</div>
+  <div class="authors"><span class="nw">Zuxing Lu<sup>1,2</sup></span> &nbsp; <span class="nw">Jinyi Sun<sup>2</sup></span> &nbsp; <span class="nw">Han Zhou<sup>2</sup></span> &nbsp; <span class="nw">Changyin Sun<sup>1,*</sup></span> &nbsp; <span class="nw">Xingxing Zuo<sup>2,*</sup></span></div>
+  <div class="affil"><sup>1</sup>Southeast University &nbsp; <sup>2</sup>Mohamed bin Zayed University of Artificial Intelligence (MBZUAI)</div>
+  <div class="affil"><sup>*</sup>Corresponding authors</div>
+  <div class="logos"><img src="assets/img/logo_seu.png" alt="Southeast University"><img src="assets/img/logo_mbzuai.png" alt="MBZUAI"></div>
   <div class="links">
-    <a class="pill" href="#"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z" opacity=".9"/></svg>Paper</a>
-    <a class="pill" href="#"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20" stroke="currentColor" stroke-width="3"/></svg>arXiv</a>
-    <a class="pill" href="#"><svg viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>Code</a>
+    <a class="pill" href="#" title="Coming soon" onclick="return false"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z" opacity=".9"/></svg>Paper</a>
+    <a class="pill" href="#" title="Coming soon" onclick="return false"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20" stroke="currentColor" stroke-width="3"/></svg>arXiv</a>
+    <a class="pill" href="#" title="Coming soon" onclick="return false"><svg viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>Code</a>
     <a class="pill" href="https://huggingface.co/datasets/seu-zuxing/EMR-Demo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6c0 1.7-3.6 3-8 3S4 7.7 4 6z"/></svg>Data</a>
   </div>
 
@@ -162,10 +166,10 @@ footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);paddi
   <p class="tldr" style="text-align:center"><b>TL;DR</b> One solver for humanoid locomotion, dexterous hands and whole-body human-object interaction.</p>
 
   <div class="stats">
-    <div class="stat"><div class="num">&mdash;</div><div class="lbl">Locomotion</div></div>
-    <div class="stat"><div class="num">&mdash;</div><div class="lbl">Dexterous hands</div></div>
-    <div class="stat"><div class="num">&mdash;</div><div class="lbl">Whole-body HOI</div></div>
-    <div class="stat"><div class="num">&mdash;</div><div class="lbl">30 M frames, BONES-SEED</div></div>
+    <div class="stat"><div class="num"><span class="nw">1,302&ndash;1,823</span> <small>FPS</small></div><div class="lbl">Locomotion</div></div>
+    <div class="stat"><div class="num"><span class="nw">68&ndash;1,282</span> <small>FPS</small></div><div class="lbl">Dexterous hands</div></div>
+    <div class="stat"><div class="num"><span class="nw">120&ndash;141</span> <small>FPS</small></div><div class="lbl">Whole-body HOI</div></div>
+    <div class="stat"><div class="num">8&ndash;600&times;</div><div class="lbl">faster than contact-aware baselines</div></div>
   </div>
   <a class="scroll-cue" href="#news" aria-label="Scroll to the rest of the page"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></a>
 </header>
@@ -186,7 +190,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);paddi
 
 <section class="wrap narrow">
   <h2 class="sec">Abstract</h2>
-  <p class="just">Large-scale human motion datasets offer a scalable path toward general-purpose humanoid robots, but transferring human demonstrations to robot embodiments requires kinematic retargeting for locomotion, dexterous manipulation, and whole-body human-object interaction (HOI). Most existing methods address a single domain and face a trade-off between speed and physical fidelity: fast retargeters ignore contact and collision geometry, whereas contact-aware optimizers run at a few frames per second. We present Efficient and High-Fidelity Motion Retargeting (EMR), a unified kinematic retargeting framework that efficiently solves all three tasks on a CPU. To avoid costly online mesh collision queries, EMR precomputes lightweight geometric proxies to construct compact linearized constraints and prunes them to maintain a fixed computational budget. Across six datasets, two humanoids, and two dexterous hands, EMR runs many times faster than contact-aware baselines on a single CPU thread, cuts foot-penetration frames to zero, and clearly improves penetration-gated contact rates over the best geometry-agnostic dexterous method, providing substantially higher-quality references for robot policy learning. <i>Code will be fully open-sourced to benefit the research community.</i></p>
+  <p class="just">Large-scale human motion datasets offer a scalable path toward general-purpose humanoid robots, but transferring human demonstrations to robot embodiments requires kinematic retargeting for locomotion, dexterous manipulation, and whole-body human-object interaction (HOI). Most existing methods address a single domain and face a trade-off between speed and physical fidelity: fast retargeters ignore contact and collision geometry, whereas contact-aware optimizers run at a few frames per second. We present Efficient and High-Fidelity Motion Retargeting (EMR), a unified kinematic retargeting framework that efficiently solves all three tasks on a CPU. To avoid costly online mesh collision queries, EMR precomputes lightweight geometric proxies to construct compact linearized constraints and prunes them to maintain a fixed computational budget. Across six datasets, two humanoids, and two dexterous hands, EMR runs 8&ndash;600&times; faster than contact-aware baselines on a single CPU thread, cuts foot-penetration frames by 2.5&ndash;9.5 percentage points to zero, and improves penetration-gated contact rates by 18&ndash;30 percentage points over the best geometry-agnostic dexterous method, providing substantially higher-quality references for robot policy learning. <i>Code will be fully open-sourced to benefit the research community.</i></p>
 </section>
 
 <section class="wrap">
@@ -230,12 +234,12 @@ footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);paddi
     <caption>LAFAN1, Unitree G1</caption>
     <thead><tr><th>Method</th><th>MPJPE &darr;</th><th>g-MPJPE &darr;</th><th>Foot@2 &darr;</th><th>Float &darr;</th><th>Slide &darr;</th><th>Self@10 &darr;</th><th>FPS &uarr;</th></tr></thead>
     <tbody>
-      <tr class="ours"><td>EMR (SOMA)</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
-      <tr class="ours"><td>EMR (SMPL-X)</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
+      <tr class="ours"><td>EMR (SOMA)</td><td>63.2</td><td>86.4</td><td><b>0</b></td><td><u>0.01</u></td><td><b>4.7</b></td><td><b>0</b></td><td><b>1,823</b></td></tr>
+      <tr class="ours"><td>EMR (SMPL-X)</td><td><b>53.1</b></td><td><b>59.1</b></td><td><b>0</b></td><td><b>&lt;0.01</b></td><td><u>5.5</u></td><td><b>0</b></td><td><u>1,820</u></td></tr>
       <tr><td>GMR</td><td>96.7</td><td>770.5</td><td>19.3</td><td>29.8</td><td>10.3</td><td>3.41</td><td>665</td></tr>
-      <tr><td>UMR</td><td>60.8</td><td>71.6</td><td>1.04</td><td>0.09</td><td>12.2</td><td>1.25</td><td>110</td></tr>
-      <tr><td>OmniRetarget</td><td>57.9</td><td>143.8</td><td>2.49</td><td>1.58</td><td>10.8</td><td>6.09</td><td>4.5</td></tr>
-      <tr><td>SOMA-Retargeter</td><td>58.7</td><td>292.9</td><td>65.9</td><td>0.03</td><td>5.5</td><td>6.18</td><td>37</td></tr>
+      <tr><td>UMR</td><td>60.8</td><td><u>71.6</u></td><td>1.04</td><td>0.09</td><td>12.2</td><td>1.25</td><td>110</td></tr>
+      <tr><td>OmniRetarget</td><td><u>57.9</u></td><td>143.8</td><td>2.49</td><td>1.58</td><td>10.8</td><td>6.09</td><td>4.5</td></tr>
+      <tr><td>SOMA-Retargeter</td><td>58.7</td><td>292.9</td><td>65.9</td><td>0.03</td><td><u>5.5</u></td><td>6.18</td><td>37</td></tr>
     </tbody>
   </table>
   </div>
@@ -290,11 +294,11 @@ footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);paddi
     <caption>GRAB, G1 + SHARPA Wave</caption>
     <thead><tr><th>Method</th><th>C@2/P3 &uarr;</th><th>C@5/P2 &uarr;</th><th>Pen@2 &darr;</th><th>Max &darr;</th><th>Self pen. &darr;</th><th>Joint acc. &darr;</th><th>Limb dir. &darr;</th><th>Drift &darr;</th><th>FPS &uarr;</th></tr></thead>
     <tbody>
-      <tr class="ours"><td>EMR</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
-      <tr><td>HOI-Retarget</td><td>15.3</td><td>24.0</td><td>74.1</td><td>36.3</td><td>52.1</td><td>2.33</td><td>10.9</td><td>78</td><td>14.8</td></tr>
-      <tr><td>OmniRetarget</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>49.4</td><td>6.05</td><td>8.7</td><td>200</td><td>0.6</td></tr>
-      <tr><td>RoboKit</td><td>8.8</td><td>12.4</td><td>72.7</td><td>36.2</td><td>66.3</td><td>75.68</td><td>13.0</td><td>66</td><td>2.2</td></tr>
-      <tr><td>OTRetarget (unofficial)</td><td>21.2</td><td>42.2</td><td>23.0</td><td>7.0</td><td>8.1</td><td>29.94</td><td>11.1</td><td>230</td><td>0.9</td></tr>
+      <tr class="ours"><td>EMR</td><td><u>16.6</u></td><td><b>48.7</b></td><td><u>4.5</u></td><td>12.5</td><td><b>1.3</b></td><td><b>1.68</b></td><td><b>6.4</b></td><td><b>52</b></td><td><b>124</b></td></tr>
+      <tr><td>HOI-Retarget</td><td>15.3</td><td>24.0</td><td>74.1</td><td>36.3</td><td>52.1</td><td><u>2.33</u></td><td>10.9</td><td>78</td><td><u>14.8</u></td></tr>
+      <tr><td>OmniRetarget</td><td>0.0</td><td>0.0</td><td><b>0.0</b></td><td><b>0.0</b></td><td>49.4</td><td>6.05</td><td><u>8.7</u></td><td>200</td><td>0.6</td></tr>
+      <tr><td>RoboKit</td><td>8.8</td><td>12.4</td><td>72.7</td><td>36.2</td><td>66.3</td><td>75.68</td><td>13.0</td><td><u>66</u></td><td>2.2</td></tr>
+      <tr><td>OTRetarget (unofficial)</td><td><b>21.2</b></td><td><u>42.2</u></td><td>23.0</td><td><u>7.0</u></td><td><u>8.1</u></td><td>29.94</td><td>11.1</td><td>230</td><td>0.9</td></tr>
     </tbody>
   </table>
   </div>
@@ -313,11 +317,10 @@ footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);paddi
 
 <section class="wrap narrow">
   <h2 class="sec">Citation</h2>
-<pre class="bib">@article{emr2026,
+<pre class="bib">@misc{emr2026,
   title   = {EMR: Efficient and High-Fidelity Motion Retargeting
              for Humanoids and Dexterous Hands},
-  author  = {Author One and Author Two and Author Three and Author Four},
-  journal = {arXiv},
+  author  = {Zuxing Lu and Jinyi Sun and Han Zhou and Changyin Sun and Xingxing Zuo},
   year    = {2026}
 }</pre>
 </section>
@@ -350,9 +353,12 @@ const DEX = {
     ["dexcmp_sharpa_lid", "OakInk2", "put on a lid (two hands)"],
     ["dexcmp_sharpa_pour", "OakInk2", "pour (two hands)"]],
     cap: 'GRAB single hand, SHARPA Wave',
-    rows: [['EMR (HM)',1,Y,'&ndash;','&ndash;','&ndash;','&ndash;','&ndash;','&ndash;'],['EMR (KP)',1,Y,'&ndash;','&ndash;','&ndash;','&ndash;','&ndash;','&ndash;'],
-      ['AnyTeleop-P',0,N,'14.2','31.9','53.3','11.8','61.1','860'],['GeoRT',0,N,'0.7','1.1','20.1','13.1','60.1','4,578'],
-      ['TopoRetarget',0,Y,'7.7','26.8','46.1','1.3','0.6','11'],['OmniRetarget',0,Y,'14.0','42.9','50.3','4.4','2.6','2']]},
+    rows: [['EMR (HM)',1,Y,'<b>31.7</b>','<b>57.0</b>','<b>67.8</b>','2.4','7.7','330'],
+      ['EMR (KP)',1,Y,'<u>16.7</u>','<u>51.0</u>','<u>58.3</u>','<u>1.8</u>','<u>1.1</u>','<u>993</u>'],
+      ['AnyTeleop-P',0,N,'14.2','31.9','53.3','11.8','61.1','860'],
+      ['GeoRT',0,N,'0.7','1.1','20.1','13.1','60.1','<b>4,578</b>'],
+      ['TopoRetarget',0,Y,'7.7','26.8','46.1','<b>1.3</b>','<b>0.6</b>','11'],
+      ['OmniRetarget',0,Y,'14.0','42.9','50.3','4.4','2.6','2']]},
   dex5: {clips: [["dexcmp_dex5_eyeglasses", "GRAB", "eyeglasses"],
     ["dexcmp_dex5_mug", "GRAB", "mug"],
     ["dexcmp_dex5_piggybank", "GRAB", "piggy bank (two hands)"],
@@ -364,9 +370,12 @@ const DEX = {
     ["dexcmp_dex5_binoculars", "GRAB", "binoculars"],
     ["dexcmp_dex5_waffleiron", "ARCTIC", "waffle iron (two hands)", 1]],
     cap: 'GRAB two hands, Unitree Dex5-1',
-    rows: [['EMR (HM)',1,Y,'&ndash;','&ndash;','&ndash;','&ndash;','&ndash;','&ndash;'],['EMR (KP)',1,Y,'&ndash;','&ndash;','&ndash;','&ndash;','&ndash;','&ndash;'],
-      ['AnyTeleop-P',0,N,'11.7','23.4','55.9','13.6','46.4','496'],['GeoRT',0,N,'2.9','5.0','31.2','17.6','52.3','2,223'],
-      ['TopoRetarget',0,Y,'5.9','21.9','44.0','1.3','0.1','3'],['OmniRetarget',0,Y,'11.1','38.8','53.1','1.0','1.6','2']]}
+    rows: [['EMR (HM)',1,Y,'<b>28.3</b>','<b>53.0</b>','<b>67.8</b>','2.3','2.8','184'],
+      ['EMR (KP)',1,Y,'<u>13.5</u>','<u>43.8</u>','<u>60.9</u>','2.1','2.5','<u>612</u>'],
+      ['AnyTeleop-P',0,N,'11.7','23.4','55.9','13.6','46.4','496'],
+      ['GeoRT',0,N,'2.9','5.0','31.2','17.6','52.3','<b>2,223</b>'],
+      ['TopoRetarget',0,Y,'5.9','21.9','44.0','<u>1.3</u>','<b>0.1</b>','3'],
+      ['OmniRetarget',0,Y,'11.1','38.8','53.1','<b>1.0</b>','<u>1.6</u>','2']]}
 };
 function setHand(h){
   const d = DEX[h];
@@ -434,11 +443,11 @@ clipPicker('loco-vids', 'loco-main', 'loco_', LOCO_VIDS);
 clipPicker('hoi-base-clips', 'hoi-base', 'hoicmp_', HOI_BASE);
 clipPicker('loco-base-clips', 'loco-base', 'lococmp_', LOCO_BASE);
 
-// Speed bars: one log scale shared by the three tasks (EMR left blank for now).
+// Speed bars: one log scale shared by the three tasks (single CPU thread, solve-only FPS from the paper tables).
 const SPEED = {
-  'bars-loco': [['EMR',null,1],['GMR',665],['UMR',110],['SOMA-Retargeter',37],['OmniRetarget',4.5]],
-  'bars-dex': [['EMR',null,1],['GeoRT',4578],['AnyTeleop-P',860],['TopoRetarget',11],['OmniRetarget',2]],
-  'bars-hoi': [['EMR',null,1],['HOI-Retarget',14.8],['RoboKit',2.2],['OTRetarget (unofficial)',0.9],['OmniRetarget',0.6]]
+  'bars-loco': [['EMR (SOMA)',1823,1],['EMR (SMPL-X)',1820,1],['GMR',665],['UMR',110],['SOMA-Retargeter',37],['OmniRetarget',4.5]],
+  'bars-dex': [['EMR (KP)',993,1],['EMR (HM)',330,1],['GeoRT',4578],['AnyTeleop-P',860],['TopoRetarget',11],['OmniRetarget',2]],
+  'bars-hoi': [['EMR',124,1],['HOI-Retarget',14.8],['RoboKit',2.2],['OTRetarget (unofficial)',0.9],['OmniRetarget',0.6]]
 };
 const lo = Math.log10(0.1), hi = Math.log10(10000);
 Object.entries(SPEED).forEach(([id, rows]) => {
