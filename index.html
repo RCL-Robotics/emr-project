@@ -112,6 +112,7 @@ table.res td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--rul
 table.res tr.ours td{background:var(--ours)}
 table.res tr.ours td:first-child{font-weight:600}
 table.res.many{font-size:calc(.8rem + 3pt)}table.res.many th{white-space:normal;padding:6px 5px;vertical-align:bottom}table.res.many td{padding:6px 5px}
+table.res .ck{color:#262626}table.res .cx{color:#b5b5b5}
 table.res u{text-decoration-thickness:1px;text-underline-offset:2px}
 
 /* speed bars */
@@ -185,12 +186,12 @@ footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);paddi
 
 <section class="wrap narrow">
   <h2 class="sec">Abstract</h2>
-  <p class="just">Large-scale human motion datasets offer a scalable path toward general-purpose humanoid robots, but transferring human demonstrations to robots requires kinematic retargeting for locomotion, dexterous manipulation, and whole-body human-object interaction (HOI). Most existing methods address a single domain and face a trade-off between speed and physical fidelity: fast retargeters ignore contact and collision geometry, whereas contact-aware optimizers run at a few frames per second. We present Efficient and High-Fidelity Motion Retargeting (EMR), a unified kinematic retargeting framework that solves all three tasks at high speed on a CPU. To avoid online mesh collision queries, EMR precomputes lightweight geometric proxies that yield compact linearized constraints and prunes them to a fixed budget. Across six datasets, two humanoids, and two dexterous hands, EMR runs many times faster than contact-aware baselines on a single CPU thread, keeps foot-floor penetration near zero, and clearly improves penetration-gated contact rates over the best geometry-agnostic baseline, providing higher-quality references for policy learning.</p>
+  <p class="just">Large-scale human motion datasets offer a scalable path toward general-purpose humanoid robots, but transferring human demonstrations to robot embodiments requires kinematic retargeting for locomotion, dexterous manipulation, and whole-body human-object interaction (HOI). Most existing methods address a single domain and face a trade-off between speed and physical fidelity: fast retargeters ignore contact and collision geometry, whereas contact-aware optimizers run at a few frames per second. We present Efficient and High-Fidelity Motion Retargeting (EMR), a unified kinematic retargeting framework that efficiently solves all three tasks on a CPU. To avoid costly online mesh collision queries, EMR precomputes lightweight geometric proxies to construct compact linearized constraints and prunes them to maintain a fixed computational budget. Across six datasets, two humanoids, and two dexterous hands, EMR runs many times faster than contact-aware baselines on a single CPU thread, cuts foot-penetration frames to zero, and clearly improves penetration-gated contact rates over the best geometry-agnostic dexterous method, providing substantially higher-quality references for robot policy learning. <i>Code will be fully open-sourced to benefit the research community.</i></p>
 </section>
 
 <section class="wrap">
   <h2 class="sec">Method overview</h2>
-  <figure class="fig-card"><a href="assets/img/overview.jpg" target="_blank" rel="noopener"><img src="assets/img/overview.jpg" alt="EMR overview: human motions, one constrained kinematic optimization, locomotion, dexterous manipulation and whole-body HOI; offline floor, self-collision and object proxies with fixed-size pruning"></a>
+  <figure class="fig-card"><a href="assets/img/overview.jpg" target="_blank" rel="noopener"><img src="assets/img/overview.jpg" alt="EMR overview: human motions, one constrained kinematic optimization subject to no floor penetration, no self-collision and no object penetration, locomotion, dexterous manipulation and whole-body HOI; offline geometric proxies with fixed-size row pruning"></a>
     <figcaption>Overview of EMR. Top: locomotion and dexterous manipulation share one constrained kinematic optimization and compose into whole-body HOI. Bottom: offline geometric proxies for the floor, self-collision and objects, with fixed-size constraint pruning.</figcaption>
   </figure>
 </section>
@@ -259,7 +260,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:calc(.8rem + 4pt);paddi
   <div class="tbl-wrap">
   <table class="res" id="dex-table">
     <caption id="dex-cap"></caption>
-    <thead><tr><th>Method</th><th>C@2/P3 &uarr;</th><th>C@5/P2 &uarr;</th><th>F1@5 &uarr;</th><th>Max &darr;</th><th>Pen@2 &darr;</th><th>FPS &uarr;</th></tr></thead>
+    <thead><tr><th>Method</th><th>Contact-aware</th><th>C@2/P3 &uarr;</th><th>C@5/P2 &uarr;</th><th>F1@5 &uarr;</th><th>Max &darr;</th><th>Pen@2 &darr;</th><th>FPS &uarr;</th></tr></thead>
     <tbody></tbody>
   </table>
   </div>
@@ -335,6 +336,8 @@ const LOCO_BASE = [['fall','LAFAN1, Unitree G1','fall and get up'],['jump','LAFA
   ['style','100STYLE, Unitree H2','cross-over walk'],['sit','BONES-SEED, Unitree H2','sit cross-legged'],['carry','BONES-SEED, Unitree H2','carry a heavy box']];
 
 // Dexterous: hand switch changes clips and table.
+// Contact-aware column (paper Table IV)
+const Y = '<span class="ck" aria-label="yes">&#10003;</span>', N = '<span class="cx" aria-label="no">&#10007;</span>';
 const DEX = {
   sharpa: {clips: [["dexcmp_sharpa_scissors", "GRAB", "scissors"],
     ["dexcmp_sharpa_teapot", "GRAB", "pour from a teapot"],
@@ -347,9 +350,9 @@ const DEX = {
     ["dexcmp_sharpa_lid", "OakInk2", "put on a lid (two hands)"],
     ["dexcmp_sharpa_pour", "OakInk2", "pour (two hands)"]],
     cap: 'GRAB single hand, SHARPA Wave',
-    rows: [['EMR (HM)',1,'&ndash;','&ndash;','&ndash;','&ndash;','&ndash;','&ndash;'],['EMR (KP)',1,'&ndash;','&ndash;','&ndash;','&ndash;','&ndash;','&ndash;'],
-      ['AnyTeleop-P',0,'14.2','31.9','53.3','11.8','61.1','860'],['GeoRT',0,'0.7','1.1','20.1','13.1','60.1','4,578'],
-      ['TopoRetarget',0,'7.7','26.8','46.1','1.3','0.6','11'],['OmniRetarget',0,'14.0','42.9','50.3','4.4','2.6','2']]},
+    rows: [['EMR (HM)',1,Y,'&ndash;','&ndash;','&ndash;','&ndash;','&ndash;','&ndash;'],['EMR (KP)',1,Y,'&ndash;','&ndash;','&ndash;','&ndash;','&ndash;','&ndash;'],
+      ['AnyTeleop-P',0,N,'14.2','31.9','53.3','11.8','61.1','860'],['GeoRT',0,N,'0.7','1.1','20.1','13.1','60.1','4,578'],
+      ['TopoRetarget',0,Y,'7.7','26.8','46.1','1.3','0.6','11'],['OmniRetarget',0,Y,'14.0','42.9','50.3','4.4','2.6','2']]},
   dex5: {clips: [["dexcmp_dex5_eyeglasses", "GRAB", "eyeglasses"],
     ["dexcmp_dex5_mug", "GRAB", "mug"],
     ["dexcmp_dex5_piggybank", "GRAB", "piggy bank (two hands)"],
@@ -361,9 +364,9 @@ const DEX = {
     ["dexcmp_dex5_binoculars", "GRAB", "binoculars"],
     ["dexcmp_dex5_waffleiron", "ARCTIC", "waffle iron (two hands)", 1]],
     cap: 'GRAB two hands, Unitree Dex5-1',
-    rows: [['EMR (HM)',1,'&ndash;','&ndash;','&ndash;','&ndash;','&ndash;','&ndash;'],['EMR (KP)',1,'&ndash;','&ndash;','&ndash;','&ndash;','&ndash;','&ndash;'],
-      ['AnyTeleop-P',0,'11.7','23.4','55.9','13.6','46.4','496'],['GeoRT',0,'2.9','5.0','31.2','17.6','52.3','2,223'],
-      ['TopoRetarget',0,'5.9','21.9','44.0','1.3','0.1','3'],['OmniRetarget',0,'11.1','38.8','53.1','1.0','1.6','2']]}
+    rows: [['EMR (HM)',1,Y,'&ndash;','&ndash;','&ndash;','&ndash;','&ndash;','&ndash;'],['EMR (KP)',1,Y,'&ndash;','&ndash;','&ndash;','&ndash;','&ndash;','&ndash;'],
+      ['AnyTeleop-P',0,N,'11.7','23.4','55.9','13.6','46.4','496'],['GeoRT',0,N,'2.9','5.0','31.2','17.6','52.3','2,223'],
+      ['TopoRetarget',0,Y,'5.9','21.9','44.0','1.3','0.1','3'],['OmniRetarget',0,Y,'11.1','38.8','53.1','1.0','1.6','2']]}
 };
 function setHand(h){
   const d = DEX[h];
