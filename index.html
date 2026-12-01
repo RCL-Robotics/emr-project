@@ -51,9 +51,9 @@ header.wrap{text-align:center;padding:28px 16px 56px;min-height:100vh;min-height
 .pill svg{width:16px;height:16px;fill:currentColor}
 
 /* teaser */
-.teaser{margin:22px auto 0;width:fit-content;max-width:100%;border-radius:6px;overflow:hidden;background:#1f1f22;box-shadow:var(--shadow)}
-/* on a short window the cover shrinks so title, cover and the stat cards fit one screen */
-.teaser img{display:block;max-width:100%;height:auto;max-height:max(200px,calc(100svh - 640px))}
+.teaser{margin:22px auto 0;width:100%;border-radius:6px;overflow:hidden;background:#1f1f22;box-shadow:var(--shadow)}
+/* the cover spans the content width, edge-aligned with the stat cards below it */
+.teaser img{display:block;width:100%;height:auto}
 .teaser .placeholder{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:#f4f4f2}
 .teaser .placeholder img{aspect-ratio:4/3;object-fit:cover;background:#f4f4f2}
 
