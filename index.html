@@ -130,7 +130,7 @@ table.res u{text-decoration-thickness:1px;text-underline-offset:2px}
 .bar.o .name{font-weight:600}
 .bar .v{text-align:right;font-variant-numeric:tabular-nums}
 
-pre.bib{background:#f1efe9;border-radius:6px;padding:14px;font:var(--fs-small)/1.5 'Roboto Mono',monospace;overflow-x:auto}
+pre.bib{background:#f1efe9;border-radius:6px;padding:14px 16px;font:14.5px/1.55 'Roboto Mono',monospace;overflow-x:auto}
 footer{text-align:center;color:var(--ink-soft);font-size:var(--fs-small);padding:24px 0 40px}
 .community img.qr{display:block;width:280px;max-width:70vw;height:auto;margin:0 auto;border-radius:8px}
 
@@ -144,6 +144,8 @@ footer{text-align:center;color:var(--ink-soft);font-size:var(--fs-small);padding
   .wordmark{font-size:calc(3.4rem + 4pt)}:root{--fs-h1:calc(1.4rem + 4pt);--fs-small:calc(.75rem + 4pt)}
   /* justified text leaves wide gaps in a phone-width column */
   p.just,figcaption{text-align:left}
+  /* the BibTeX block wraps instead of scrolling sideways */
+  pre.bib{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
   .stats,.grid4,.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}
   .stat{padding:12px 8px 10px}.stat .num{white-space:normal;font-size:calc(1.2rem + 4pt)}
   .grid2{grid-template-columns:1fr}
