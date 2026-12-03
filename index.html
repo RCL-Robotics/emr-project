@@ -124,13 +124,17 @@ table.res .ck{color:#262626}table.res .cx{color:#b5b5b5}
 table.res u{text-decoration-thickness:1px;text-underline-offset:2px}
 
 /* speed bars */
-.bars{max-width:760px;margin:0 auto}
-.bar{display:grid;grid-template-columns:240px 1fr 70px;align-items:center;gap:10px;margin:7px 0;font-size:var(--fs-small);line-height:1.5}
+.bars{max-width:860px;margin:0 auto}
+.bar{display:grid;grid-template-columns:330px 1fr 70px;align-items:center;gap:10px;margin:7px 0;font-size:var(--fs-small);line-height:1.5}
 .bar .track{background:#f1efe9;border-radius:4px;height:18px;overflow:hidden}
 .bar .fill{height:100%;background:#aaa69d;border-radius:4px}
 .bar.o .fill{background:var(--accent2)}
 .bar.o .name{font-weight:600}
 .bar .v{text-align:right;font-variant-numeric:tabular-nums}
+.bar .fill{min-width:3px}
+.bar .ca{display:inline-block;margin-left:8px;padding:0 7px;border:1px solid #c9c4b8;border-radius:9px;font-size:.78em;font-weight:400;line-height:1.5;color:var(--ink-soft);vertical-align:1px;white-space:nowrap}
+.speed-note{max-width:760px;margin:6px auto 0;text-align:center;font-size:var(--fs-small);line-height:1.5;color:var(--ink-soft)}
+.speed-note .ca{display:inline-block;padding:0 7px;border:1px solid #c9c4b8;border-radius:9px;font-size:.78em;line-height:1.5;vertical-align:1px}
 
 pre.bib{background:#f1efe9;border-radius:6px;padding:14px 16px;font:14.5px/1.55 'Roboto Mono',monospace;overflow-x:auto}
 footer{text-align:center;color:var(--ink-soft);font-size:var(--fs-small);padding:24px 0 40px}
@@ -320,6 +324,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:var(--fs-small);padding
 <!-- ============ SPEED ============ -->
 <section class="wrap pane" id="p-speed">
   <h2 class="sec">Speed</h2>
+  <p class="speed-note">Solve-only frames per second on one CPU thread; bars to scale (linear) within each task. <span class="ca">contact-aware</span> marks methods that use contact and collision geometry in the solve.</p>
   <h3 class="sub">Locomotion: frames per second, LAFAN1, Unitree G1</h3>
   <div class="bars" id="bars-loco"></div>
   <h3 class="sub">Dexterous hands: frames per second, GRAB, SHARPA Wave</h3>
@@ -462,16 +467,17 @@ clipPicker('loco-vids', 'loco-main', 'loco_', LOCO_VIDS);
 clipPicker('hoi-base-clips', 'hoi-base', 'hoicmp_', HOI_BASE);
 clipPicker('loco-base-clips', 'loco-base', 'lococmp_', LOCO_BASE);
 
-// Speed bars: one log scale shared by the three tasks (single CPU thread, solve-only FPS from the paper tables).
+// Speed bars: linear scale within each task (single CPU thread, solve-only FPS from the paper tables).
+// [name, FPS, ours, contact-aware]; contact-aware as in the paper (Table I: foot / hand contact; dexterous table column).
 const SPEED = {
-  'bars-loco': [['EMR (SOMA)',1823,1],['EMR (SMPL-X)',1820,1],['GMR',665],['UMR',110],['SOMA-Retargeter',37],['OmniRetarget',4.5]],
-  'bars-dex': [['EMR (KP)',993,1],['EMR (HM)',330,1],['GeoRT',4578],['AnyTeleop-P',860],['TopoRetarget',11],['OmniRetarget',2]],
-  'bars-hoi': [['EMR',124,1],['HOI-Retarget',14.8],['RoboKit',2.2],['OTRetarget (unofficial)',0.9],['OmniRetarget',0.6]]
+  'bars-loco': [['EMR (SOMA)',1823,1,1],['EMR (SMPL-X)',1820,1,1],['GMR',665],['UMR',110],['SOMA-Retargeter',37],['OmniRetarget',4.5,0,1]],
+  'bars-dex': [['EMR (KP)',993,1,1],['EMR (HM)',330,1,1],['GeoRT',4578],['AnyTeleop-P',860],['TopoRetarget',11,0,1],['OmniRetarget',2,0,1]],
+  'bars-hoi': [['EMR',124,1,1],['HOI-Retarget',14.8,0,1],['RoboKit',2.2,0,1],['OTRetarget (unofficial)',0.9,0,1],['OmniRetarget',0.6,0,1]]
 };
-const lo = Math.log10(0.1), hi = Math.log10(10000);
 Object.entries(SPEED).forEach(([id, rows]) => {
-  document.getElementById(id).innerHTML = rows.map(([n,v,o]) =>
-    `<div class="bar${o?' o':''}"><span class="name">${n}</span><div class="track"><div class="fill" style="width:${v?(100*(Math.log10(v)-lo)/(hi-lo)).toFixed(1):0}%"></div></div><span class="v">${v?v.toLocaleString('en'):'&ndash;'}</span></div>`).join('');
+  const max = Math.max(...rows.map(r => r[1]));
+  document.getElementById(id).innerHTML = rows.map(([n,v,o,ca]) =>
+    `<div class="bar${o?' o':''}"><span class="name">${n}${ca?'<span class="ca">contact-aware</span>':''}</span><div class="track"><div class="fill" style="width:${(100*v/max).toFixed(2)}%"></div></div><span class="v">${v.toLocaleString('en')}</span></div>`).join('');
 });
 
 // Lazy videos: load and play only while on screen.
