@@ -4,174 +4,403 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EMR: Efficient and High-Fidelity Motion Retargeting</title>
+<meta name="description" content="EMR retargets human motion to humanoids and dexterous hands on a CPU, covering locomotion, dexterous manipulation and whole-body human-object interaction in one framework.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="EMR: Efficient and High-Fidelity Motion Retargeting for Humanoids and Dexterous Hands">
+<meta property="og:description" content="EMR retargets human motion to humanoids and dexterous hands on a CPU, covering locomotion, dexterous manipulation and whole-body human-object interaction in one framework.">
+<meta property="og:url" content="https://rcl-robotics.github.io/emr-project/">
+<meta property="og:image" content="https://rcl-robotics.github.io/emr-project/assets/img/cover_emr.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
+/* Look: warm paper, dark ink, one orange accent (the EMR colour in every figure). Surfaces alternate between the page
+   and a slightly darker band instead of rules between sections; cards are white with a hairline and a soft shadow. */
 :root{
-  --page:#faf9f6; --ink:#363636; --ink-soft:#6b6b6b; --rule:#e4e1d9; --card:#ffffff;
-  --ours:#f1e9d9; --pill:#363636; --pill-ink:#ffffff; --accent:#2f6fb2; --accent2:#e0662f;
-  --chip:#f1efe9; --shadow:0 1px 3px rgb(0 0 0 / 10%);
-  /* type: Google Sans (--head) for headings, buttons, tabs, table titles and stat numbers; Noto Sans (--body) for all
-     reading text incl. captions, legends, labels and tables; Roboto Mono only for the BibTeX block */
-  --head:'Google Sans',sans-serif; --body:'Noto Sans',sans-serif;
-  --fs-h1:calc(2.1rem + 4pt); --fs-h2:calc(2rem + 4pt); --fs-h3:calc(1.15rem + 4pt);
-  --fs-body:calc(1rem + 4pt); --fs-small:calc(.875rem + 4pt);
+  --page:#faf9f6; --band:#f3f1ea; --card:#ffffff; --fill:#ebe8df; --chip:#efece4;
+  --ink:#1f1e1c; --ink-soft:#5f5c55; --ink-faint:#8f8b80; --rule:#e6e2d8; --rule-strong:#cfcabd;
+  --accent:#245f9f; --accent2:#dc5f26; --ours:#fbf1e4; --pill:#1f1e1c; --pill-ink:#ffffff;
+  --shadow:0 1px 2px rgb(31 30 28 / 4%),0 8px 28px rgb(31 30 28 / 6%);
+  --shadow-lift:0 2px 4px rgb(31 30 28 / 5%),0 16px 40px rgb(31 30 28 / 10%);
+  --r-card:18px; --r-media:14px;
+  --brand:linear-gradient(100deg,#1d4f91 0%,#2f6fb2 35%,#e0662f 70%,#c43c2b 100%);
+  --ease:cubic-bezier(.2,.7,.2,1);
+  /* type: Google Sans (--head) for headings, buttons, tabs and numbers; Noto Sans (--body) for reading text, captions,
+     labels and tables; Roboto Mono for dates and the BibTeX block. Three reading sizes: body, small (captions, tables,
+     notes) and micro (chips, labels) */
+  --head:'Google Sans',sans-serif; --body:'Noto Sans',sans-serif; --mono:'Roboto Mono',ui-monospace,monospace;
+  --fs-h1:2rem; --fs-h2:2.5rem; --fs-h3:1.375rem;
+  --fs-body:1.25rem; --fs-small:1.0625rem; --fs-micro:.9375rem;
+  --sec:104px;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--page);color:var(--ink);font-family:var(--body);font-size:var(--fs-body);line-height:1.6}
+html{scroll-behavior:smooth;scroll-padding-top:64px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--body);font-size:var(--fs-body);line-height:1.65;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+::selection{background:#f6d9c4}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+button{font:inherit;color:inherit}
 b,strong{font-weight:600}
-.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
-.narrow{max-width:860px;margin:0 auto}
-h1,h2,h3{font-family:var(--head);font-weight:500;line-height:1.25;color:#292929;margin:0}
-/* sections are spaced apart and split by a hairline; the result panes sit under the sticky task tabs instead */
-section.wrap{padding-top:76px;padding-bottom:76px}
-section:not(.pane){border-top:1px solid var(--rule)}
-section.wrap.pane{padding-top:48px}
-h2.sec{font-size:var(--fs-h2);text-align:center;margin-bottom:30px}
-h3.sub{font-size:var(--fs-h3);text-align:center;color:var(--ink-soft);font-weight:400;margin:52px 0 14px}
+a{color:inherit;text-decoration:underline;text-decoration-color:rgb(220 95 38 / 55%);text-decoration-thickness:1.5px;text-underline-offset:.22em;transition:color .15s,text-decoration-color .15s}
+a:hover{color:var(--accent2);text-decoration-color:var(--accent2)}
+code{font:.86em/1 var(--mono);background:var(--chip);border-radius:6px;padding:.18em .34em;white-space:nowrap}
+.wrap{max-width:1132px;margin:0 auto;padding:0 24px}
+.narrow{max-width:848px;margin:0 auto}
+h1,h2,h3{font-family:var(--head);font-weight:500;line-height:1.15;color:var(--ink);margin:0;text-wrap:balance}
+p{text-wrap:pretty}
+section.wrap{padding-top:var(--sec);padding-bottom:var(--sec)}
+/* a band runs the full window width behind a section of ordinary width */
+section.band{background:var(--band);box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax)}
+/* a jump lands with the heading near the top bar, not a full section gap below it */
+section[id]{scroll-margin-top:calc(46px - var(--sec))}#results{scroll-margin-top:calc(24px - var(--sec))}#demo,#method{scroll-margin-top:24px}
+/* two sections on one surface read as one block */
+#demo,#method{padding-top:0}
+
+section.wrap.pane{padding-top:44px}
+h2.sec{font-size:var(--fs-h2);letter-spacing:-.022em;text-align:center;margin-bottom:40px}
+h3.sub{font-size:var(--fs-h3);letter-spacing:-.01em;text-align:center;color:var(--ink);margin:80px 0 22px}
 h2.sec + h3.sub{margin-top:0}
 
 /* header */
 /* the header is the whole first screen; the rest of the page starts on the second */
-header.wrap{text-align:center;padding:28px 16px 56px;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;position:relative}
-.scroll-cue{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);color:var(--ink-soft);opacity:.75;animation:cue 2s ease-in-out infinite}
-.scroll-cue svg{width:28px;height:28px;display:block;fill:none;stroke:currentColor;stroke-width:2}
+header.wrap{text-align:center;padding:36px 24px 64px;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;position:relative}
+.scroll-cue{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);color:var(--ink-faint);text-decoration:none;animation:cue 2.2s ease-in-out infinite}
+.scroll-cue svg{width:26px;height:26px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @keyframes cue{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,6px)}}
 @media (prefers-reduced-motion:reduce){.scroll-cue{animation:none}}
-.wordmark{font-family:var(--head);font-weight:700;font-size:calc(5.2rem + 4pt);letter-spacing:-.02em;line-height:1;
-  background:linear-gradient(100deg,#1d4f91 0%,#2f6fb2 35%,#e0662f 70%,#c43c2b 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.title{font-size:var(--fs-h1);line-height:1.25;margin:10px auto 0;max-width:1060px;color:#4a4a4a;font-weight:400}
-.authors{margin-top:16px;color:var(--accent);font-size:var(--fs-h3);line-height:1.5}
-.affil{color:var(--ink-soft);font-size:var(--fs-small);line-height:1.5;margin-top:4px}
+.wordmark{font-family:var(--head);font-weight:700;font-size:clamp(4.6rem,8.4vw,6.6rem);letter-spacing:-.035em;line-height:.95;
+  background:var(--brand);-webkit-background-clip:text;background-clip:text;color:transparent;align-self:center;padding:0 .04em}
+.title{font-size:var(--fs-h1);line-height:1.22;letter-spacing:-.015em;margin:14px auto 0;max-width:900px;color:var(--ink);font-weight:400}
+.authors{margin-top:22px;color:var(--ink);font:500 var(--fs-body)/1.5 var(--head);display:flex;flex-wrap:wrap;justify-content:center;gap:2px 22px}
+.authors sup,.affil sup{font-size:.62em;color:var(--ink-faint);margin-left:1px;font-weight:400}
+.affil{color:var(--ink-soft);font-size:var(--fs-micro);line-height:1.5;margin-top:8px}
+.affil + .affil{margin-top:2px;color:var(--ink-faint)}
 .nw{white-space:nowrap}
-.logos{display:flex;gap:28px;justify-content:center;align-items:center;margin-top:14px}.logos img{height:52px;width:auto}
-.links{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
-.lead{margin:14px auto 0;text-align:center;font-size:calc(.8rem + 3pt);line-height:1.5;color:var(--ink-soft)}
-.vnote{margin:10px auto 0;text-align:center;font-size:var(--fs-small);line-height:1.5;color:var(--ink-soft)}
-.pill{display:inline-flex;align-items:center;gap:6px;background:var(--pill);color:var(--pill-ink);border-radius:999px;padding:7px 16px;font:500 var(--fs-body)/1.3 var(--head);text-decoration:none}
-.pill svg{width:16px;height:16px;fill:currentColor}
+.logos{display:flex;gap:30px;justify-content:center;align-items:center;margin-top:18px}.logos img{height:44px;width:auto}
+.links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.lead{margin:22px auto 0;max-width:860px;text-align:center;font-size:var(--fs-small);line-height:1.6;color:var(--ink-soft);text-wrap:balance}
+.vnote{margin:14px auto 0;max-width:760px;text-align:center;font-size:var(--fs-micro);line-height:1.55;color:var(--ink-faint);text-wrap:balance}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--pill);color:var(--pill-ink);border-radius:999px;padding:10px 20px 10px 17px;font:500 var(--fs-small)/1.2 var(--head);text-decoration:none;transition:transform .18s var(--ease),box-shadow .18s,background .18s}
+.pill:hover{color:var(--pill-ink);background:#000;transform:translateY(-1px);box-shadow:0 6px 16px rgb(31 30 28 / 18%)}
+.pill svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pill svg.solid{fill:currentColor;stroke:none}
 
 /* teaser */
-.teaser{margin:22px auto 0;width:100%;border-radius:6px;overflow:hidden;background:#1f1f22;box-shadow:var(--shadow)}
-/* the cover spans the content width, edge-aligned with the stat cards below it */
+.teaser{margin:28px auto 0;width:100%;border-radius:var(--r-card);overflow:hidden;background:#1f1f22;box-shadow:var(--shadow-lift)}
+/* the cover spans the content width, edge-aligned with the stat strip below it */
 .teaser img{display:block;width:100%;height:auto}
 .teaser .placeholder{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:#f4f4f2}
 .teaser .placeholder img{aspect-ratio:4/3;object-fit:cover;background:#f4f4f2}
 
-/* speed strip */
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
-.stat{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:14px 14px 12px;text-align:center}
-.stat .num{font:700 calc(1.45rem + 4pt)/1.25 var(--head);color:#292929;white-space:nowrap}
-.stat .num small{font-size:var(--fs-body);font-weight:500;color:var(--ink-soft)}
-.stat .lbl{font-size:var(--fs-small);line-height:1.5;color:var(--ink-soft);margin-top:4px}
+/* speed strip: one card, four cells; each cell opens its task in the results */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:26px;background:var(--card);border:1px solid var(--rule);border-radius:var(--r-card);box-shadow:var(--shadow);overflow:hidden}
+.stat{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:6px;padding:18px 16px 20px;text-align:center;text-decoration:none;color:inherit;border-left:1px solid var(--rule);transition:background .18s}
+.stat:first-child{border-left:0}
+.stat:hover{background:#fdf8f1;color:inherit}
+.stat .num{font:500 1.875rem/1.1 var(--head);letter-spacing:-.02em;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.stat .num small{font:500 var(--fs-micro)/1 var(--head);letter-spacing:.02em;color:var(--ink-faint);margin-left:2px}
+.stat .lbl{font:500 .8125rem/1.35 var(--head);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-faint)}
+.stat:hover .lbl{color:var(--accent2)}
 
-/* news */
-.news{list-style:none;padding:0;margin:0}
-.news li{padding:6px 0;border-bottom:1px dashed var(--rule)}
-.news b{font-weight:600;margin-right:8px}
+/* news: date column and text, the four latest first */
+.news{list-style:none;padding:0;margin:0;border-top:1px solid var(--rule)}
+.news li{display:grid;grid-template-columns:7.4em minmax(0,1fr);gap:0 20px;padding:15px 2px;border-bottom:1px solid var(--rule);font-size:var(--fs-small);line-height:1.6}
+.news time{font:400 var(--fs-micro)/1.9 var(--mono);color:var(--ink-faint);white-space:nowrap}
+.news li:first-child time{color:var(--accent2)}
+/* older items fold away behind one button */
+.news:not(.all) li:nth-child(n+5){display:none}
+.more-btn{display:block;margin:22px auto 0;border:1px solid var(--rule-strong);background:transparent;border-radius:999px;padding:8px 20px;font:500 var(--fs-micro)/1.3 var(--head);color:var(--ink-soft);cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.more-btn:hover{background:var(--card);color:var(--ink);border-color:var(--ink-faint)}
 
-video.demo{display:block;width:100%;aspect-ratio:16/9;background:#1f1f22;border-radius:6px;box-shadow:var(--shadow)}
-.yt{width:100%;aspect-ratio:16/9;background:#1f1f22;border-radius:6px;overflow:hidden;box-shadow:var(--shadow)}.yt iframe{display:block;width:100%;height:100%;border:0}
-.video-ph{aspect-ratio:16/9;background:#292929;border-radius:6px;display:grid;place-items:center;color:#aaa69d}
-p.just{text-align:justify}
+video.demo{display:block;width:100%;aspect-ratio:16/9;background:#1f1f22;border-radius:var(--r-card);box-shadow:var(--shadow-lift)}
+.yt{width:100%;aspect-ratio:16/9;background:#1f1f22;border-radius:var(--r-card);overflow:hidden;box-shadow:var(--shadow-lift)}.yt iframe{display:block;width:100%;height:100%;border:0}
+.video-ph{aspect-ratio:16/9;background:#292929;border-radius:var(--r-card);display:grid;place-items:center;color:#aaa69d}
+p.just{margin:0;font-size:var(--fs-body);line-height:1.75;color:#33312d;hyphens:auto}
 figure{margin:0}
-figcaption{font-size:var(--fs-small);line-height:1.5;color:var(--ink-soft);margin-top:8px;text-align:justify}
-.fig-card{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:10px}
-.fig-card img,.fig-card video{display:block;width:100%;height:auto;border-radius:4px}
+figcaption{font-size:var(--fs-small);line-height:1.6;color:var(--ink-soft);margin:14px 6px 4px}
+.fig-card{background:var(--card);border:1px solid var(--rule);border-radius:var(--r-card);padding:14px;box-shadow:var(--shadow)}
+.fig-card img,.fig-card video{display:block;width:100%;height:auto;border-radius:8px}
+.fig-card a.zoomable{display:block;position:relative;cursor:zoom-in}
+.fig-card a.zoomable::after{content:"Click to enlarge";position:absolute;right:10px;bottom:10px;background:rgb(31 30 28 / 82%);color:#fff;font:500 13px/1 var(--head);padding:7px 12px;border-radius:999px;opacity:0;transition:opacity .18s}
+.fig-card a.zoomable:hover::after,.fig-card a.zoomable:focus-visible::after{opacity:1}
+dialog.zoom{border:0;padding:0;background:transparent;max-width:100vw;max-height:100vh;width:100vw;height:100vh;cursor:zoom-out;overflow:auto}
+dialog.zoom::backdrop{background:rgb(250 249 246 / 96%)}
+dialog.zoom img{display:block;margin:auto;max-width:96vw;max-height:94vh;position:absolute;inset:0;border-radius:10px;box-shadow:var(--shadow-lift);background:#fff}
 
-/* tabs */
+/* chips: one of a set (clips, hands, tasks) */
 .tabs{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
-.tab{border:1px solid var(--rule);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 16px;font:500 var(--fs-body)/1.3 var(--head);cursor:pointer}
+.tab{border:1px solid transparent;background:var(--chip);color:var(--ink-soft);border-radius:999px;padding:7px 16px;font:500 var(--fs-small)/1.3 var(--head);cursor:pointer;transition:background .15s,border-color .15s,color .15s,box-shadow .15s}
+.tab:hover{color:var(--ink);background:var(--fill)}
 .tab.on{background:var(--pill);color:#fff;border-color:var(--pill)}
-.tabs.small .tab{padding:3px 12px;font-size:var(--fs-small);background:#fff}
-.tabs.small .tab.on{background:#4a4a4a;border-color:#4a4a4a}
-.task-tabs{position:sticky;top:0;z-index:5;background:rgb(250 249 246 / 92%);backdrop-filter:blur(4px);padding:10px 0;border-bottom:1px solid var(--rule)}
-.pane{display:none}.pane.on{display:block}
-/* clip picker: one row of chips per dataset, the dataset name leading the row */
-.picker{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:12px}
-.picker .row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}
-.picker .grp{font:500 var(--fs-small)/1.25 var(--body);color:var(--ink-soft);margin-right:4px}
+.tabs.small .tab{padding:5px 13px;font-size:var(--fs-micro)}
+/* a switch between a few views: a track with the current view raised on it */
+.tabs[data-group="task"],#dex-hand{width:fit-content;max-width:100%;margin:0 auto;padding:4px;gap:2px;background:var(--fill);border-radius:999px}
+.tabs[data-group="task"] .tab,#dex-hand .tab{background:transparent;border-color:transparent;color:var(--ink-soft)}
+.tabs[data-group="task"] .tab{padding:9px 22px}
+#dex-hand .tab{padding:6px 16px}
+.tabs[data-group="task"] .tab:hover,#dex-hand .tab:hover{color:var(--ink)}
+.tabs[data-group="task"] .tab.on,#dex-hand .tab.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgb(31 30 28 / 10%),0 2px 8px rgb(31 30 28 / 8%)}
+/* the task switch opens the results; further down the page the top bar carries the same four tasks */
+.task-tabs{padding:var(--sec) 24px 0}
+.eyebrow{text-align:center;font:500 .8125rem/1.3 var(--head);color:var(--accent2);letter-spacing:.14em;text-transform:uppercase;margin:0 0 18px}
+.pane{display:none}.pane.on{display:block;animation:pane .32s var(--ease)}
+@keyframes pane{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.pane-next{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:64px}
+.pane-next .pill{border:0;cursor:pointer}
+.pane-next .pill.ghost{background:transparent;color:var(--ink-soft);box-shadow:inset 0 0 0 1px var(--rule-strong)}
+.pane-next .pill.ghost:hover{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink-faint)}
+/* clip picker: dataset names in one column, their clips beside them */
+.picker{display:grid;grid-template-columns:auto minmax(0,auto);justify-content:center;align-items:baseline;gap:8px 16px;margin-top:18px}
+.picker .row{display:contents}
+.picker .grp{font:500 .8125rem/1.3 var(--head);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-faint);text-align:right;white-space:nowrap}
+.picker .chips{display:flex;flex-wrap:wrap;gap:6px}
+
+/* top bar: slides in once the first screen is left; section links follow the scroll position */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:20;background:rgb(250 249 246 / 82%);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);box-shadow:0 1px 0 rgb(31 30 28 / 7%);transform:translateY(-101%);transition:transform .32s var(--ease);visibility:hidden}
+.topbar.show{transform:none;visibility:visible}
+.topbar .in{max-width:1132px;margin:0 auto;padding:0 24px;height:56px;display:flex;align-items:center;gap:14px}
+.topbar .brand{font:700 24px/1 var(--head);letter-spacing:-.03em;text-decoration:none;background:var(--brand);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav-links{display:flex;align-items:center;gap:2px;margin:0 auto}
+.nav-links a{font:500 15px/1 var(--head);color:var(--ink-soft);text-decoration:none;padding:8px 11px;border-radius:999px;white-space:nowrap;transition:color .15s,background .15s}
+.nav-links a:hover{color:var(--ink)}
+.nav-links a.cur{color:var(--ink);background:var(--fill)}
+.nav-links .seg{display:flex;gap:2px;padding:3px;margin:0 8px;border-radius:999px;background:var(--fill)}
+.nav-links .seg a{padding:6px 11px}
+.nav-links .seg a.cur{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgb(31 30 28 / 12%)}
+.nav-cta{display:flex;gap:6px}
+.pill.sm{padding:7px 15px;font-size:15px;gap:0}
+.pill.sm.opt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule-strong)}
+.pill.sm.opt:hover{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink-faint)}
+.menu-btn{display:none;align-items:center;gap:6px;margin-left:auto;border:0;background:var(--fill);border-radius:999px;padding:8px 12px 8px 15px;font:500 15px/1.2 var(--head);cursor:pointer;max-width:56vw}
+.menu-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu-btn svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.menu-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.progress{position:absolute;left:0;bottom:-1px;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:var(--brand)}
+@media (max-width:1060px){
+  .menu-btn{display:inline-flex}
+  .nav-links{display:none;position:absolute;top:100%;left:0;right:0;margin:0;flex-direction:column;align-items:stretch;gap:0;padding:8px 12px 14px;background:var(--page);box-shadow:0 1px 0 rgb(31 30 28 / 7%),0 18px 30px rgb(31 30 28 / 10%)}
+  .nav-links.open{display:flex}
+  .nav-links a{padding:12px 14px;font-size:17px;border-radius:10px}
+  .nav-links .seg{flex-direction:column;padding:0;margin:0;background:transparent}
+  .nav-links .seg a{padding:12px 14px 12px 30px}
+  .nav-links .seg a.cur{background:var(--fill);box-shadow:none}
+  .nav-cta .pill.sm.opt{display:none}
+}
+
+/* scroll reveal (only with scripting, and only when motion is welcome) */
+.js .rv{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.js .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;transition:none}.pane.on{animation:none}html{scroll-behavior:auto}.topbar{transition:none}.pill:hover{transform:none}}
 
 /* method grid (loco stills) */
 .cmp{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.card{background:var(--card);border-radius:6px;box-shadow:var(--shadow);overflow:hidden}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:var(--r-card);box-shadow:var(--shadow);overflow:hidden}
 .card img,.card video{display:block;width:100%;background:#f4f4f2}
-.card .cap{font-size:var(--fs-small);text-align:center;padding:6px 6px 8px;color:#4a4a4a}
+.card .cap{font-size:var(--fs-small);text-align:center;padding:6px 6px 8px;color:var(--ink-soft)}
 .card.ours{outline:2px solid var(--accent2);outline-offset:-2px}
-.card.ours .cap{font-weight:600;color:#292929}
-.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.wide .cap{text-align:left;padding-left:10px}
-.methods-row{display:flex;justify-content:space-between;font:500 var(--fs-small)/1.25 var(--body);color:var(--ink-soft);padding:6px 6px 0;gap:4px}
+
+/* clip viewer: one tiled clip; the methods shown can be picked, and the picked ones are drawn larger */
+.vw-show{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:14px 14px 4px}
+.vw-show .grp{font:500 .8125rem/1.3 var(--head);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-faint);margin-right:6px}
+.vw-show .tab{display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 9px;font-size:var(--fs-micro);background:transparent;border-color:var(--rule);color:var(--ink-faint)}
+.vw-show .tab:hover{background:var(--page);color:var(--ink-soft)}
+.vw-show .tab::before{content:"";width:.9em;height:.9em;border-radius:4px;border:1.5px solid var(--rule-strong);flex:none;background:var(--card);transition:background-color .15s,border-color .15s}
+.vw-show .tab.on{color:var(--ink);border-color:var(--rule-strong);background:var(--card)}
+.vw-show .tab.on::before{border-color:var(--ink);background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.6 6.3l2.3 2.3 4.5-5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.vw-show .tab.o.on::before{border-color:var(--accent2);background-color:var(--accent2)}
+.vw-show .tab.all{padding:5px 12px;color:var(--accent2);border-color:transparent;background:transparent}
+.vw-show .tab.all:hover{background:var(--ours)}
+.vw-show .tab.all::before{display:none}
+.vw-show .tab[hidden]{display:none}
+.vw-show .hint{flex-basis:100%;text-align:center;font-size:.8125rem;line-height:1.3;color:var(--ink-faint)}
+.vw-card{--cap:min(68vh,620px)}
+.vw-stage{margin:0 auto}
+.vw-stage.crop{max-width:calc(var(--cap) * var(--ar,3))}
+.methods-row{display:flex;justify-content:space-between;align-items:flex-end;font:500 var(--fs-micro)/1.25 var(--head);color:var(--ink-soft);padding:10px 6px 8px;gap:4px}
+.methods-row.bottom{align-items:flex-start;padding:8px 6px 10px}
 .methods-row span{flex:1;text-align:center}
 .methods-row span.o{color:var(--accent2)}
-.key{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:10px 0 0;font:var(--fs-small)/1.25 var(--body);color:var(--ink-soft)}
-.key i{display:inline-block;width:.9em;height:.9em;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.vw-media{position:relative;line-height:0;background:#f4f4f2;cursor:pointer}
+.vw-media video{display:block;width:100%;height:auto}
+.vw-media canvas{display:block;width:100%;height:auto}
+.vw-media canvas[hidden]{display:none}
+.vw-media.crop video{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
+.vw-big{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border:0;border-radius:50%;background:rgb(31 30 28 / 78%);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;display:grid;place-items:center;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s var(--ease)}
+.vw-big svg{width:30px;height:30px;fill:currentColor;margin-left:4px}
+.vw-media.paused .vw-big{opacity:1;pointer-events:auto}
+.vw-media.paused .vw-big:hover{transform:scale(1.06)}
+.vw-spin{position:absolute;right:12px;top:12px;width:22px;height:22px;border-radius:50%;border:2.5px solid rgb(31 30 28 / 14%);border-top-color:var(--ink-soft);animation:spin .8s linear infinite;display:none}
+.vw-media.loading .vw-spin{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.vw-bar{display:flex;align-items:center;gap:2px;padding:8px 10px;border-top:1px solid var(--rule)}
+.vw-bar button{flex:none;display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:var(--ink-soft);cursor:pointer;transition:background .15s,color .15s}
+.vw-bar button:hover{background:var(--chip);color:var(--ink)}
+.vw-bar button svg{width:18px;height:18px;fill:currentColor}
+.vw-bar button.b-play{background:var(--ink);color:#fff;border-radius:50%;margin:0 2px}
+.vw-bar button.b-play:hover{background:#000;color:#fff}
+.vw-bar button.rate{width:auto;min-width:50px;padding:0 9px;font:500 14px/1 var(--head);font-variant-numeric:tabular-nums}
+/* time slider: a thin track filled up to the current time (--p), the handle showing on hover or focus */
+.vw-bar input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:40px;height:22px;margin:0 10px;background:transparent;cursor:pointer;--p:0%}
+.vw-bar input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--accent2) var(--p),var(--fill) var(--p))}
+.vw-bar input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--fill)}
+.vw-bar input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--accent2)}
+.vw-bar input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:var(--card);border:1px solid var(--rule-strong);box-shadow:0 1px 4px rgb(31 30 28 / 25%);transform:scale(.6);opacity:0;transition:transform .15s,opacity .15s}
+.vw-bar input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--card);border:1px solid var(--rule-strong);box-shadow:0 1px 4px rgb(31 30 28 / 25%)}
+.vw-bar input[type=range]:hover::-webkit-slider-thumb,.vw-bar input[type=range]:focus-visible::-webkit-slider-thumb,.vw-bar input[type=range]:active::-webkit-slider-thumb{transform:none;opacity:1}
+.vw-bar .time{font:400 13px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink-faint);white-space:nowrap;min-width:7.6em;text-align:right;margin-right:4px}
+.vw-card:fullscreen{--cap:calc(100vh - 220px);display:flex;flex-direction:column;justify-content:center;background:var(--page);border:0;border-radius:0;padding:10px 14px}
+.vw-card:fullscreen .vw-stage{width:100%;max-width:calc(var(--cap) * var(--ar,3))}
+.vw-card:fullscreen .vw-bar{width:100%;max-width:1100px;margin:6px auto 0;border-top:0}
+.vw-card:fullscreen .vw-show .hint{display:none}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+/* colour key under a clip */
+.key{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin:16px 0 0;font:var(--fs-micro)/1.35 var(--body);color:var(--ink-soft)}
+.key i{display:inline-block;width:.72em;height:.72em;border-radius:50%;margin-right:8px;vertical-align:.02em}
 ul.points{max-width:860px;margin:22px auto 0;padding-left:1.2em;line-height:1.55}
 ul.points li{margin:6px 0}
 
 /* tables */
-.tbl-wrap{overflow-x:auto;margin-top:6px}
-table.res{border-collapse:collapse;width:100%;font-size:var(--fs-small);line-height:1.5;background:transparent}
-table.res caption{caption-side:top;font:500 var(--fs-body)/1.3 var(--head);color:#292929;padding-bottom:8px}
-table.res th{font-weight:500;color:#4a4a4a;border-bottom:1px solid #8a8a8a;padding:6px 8px;text-align:center;white-space:nowrap}
-table.res th:first-child,table.res td:first-child{text-align:left}
-table.res td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
-table.res tr.ours td{background:var(--ours)}
-table.res tr.ours td:first-child{font-weight:600}
-table.res.many th{white-space:normal;padding:6px 5px;vertical-align:bottom}table.res.many td{padding:6px 5px}
-table.res .ck{color:#262626}table.res .cx{color:#b5b5b5}
-table.res u{text-decoration-thickness:1px;text-underline-offset:2px}
+.tbl-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--rule);border-radius:var(--r-card);box-shadow:var(--shadow);padding:6px 0 2px}
+table.res{border-collapse:collapse;width:100%;font-size:var(--fs-small);line-height:1.45;background:transparent}
+table.res caption{caption-side:top;text-align:left;font:500 var(--fs-micro)/1.3 var(--head);letter-spacing:.01em;color:var(--ink-soft);padding:12px 22px 10px}
+table.res th{font:500 var(--fs-micro)/1.3 var(--head);color:var(--ink-soft);border-bottom:1px solid var(--rule);padding:10px 12px 11px;text-align:center;white-space:nowrap}
+table.res th:first-child,table.res td:first-child{text-align:left;padding-left:22px}
+table.res th:last-child,table.res td:last-child{padding-right:22px}
+table.res td{padding:11px 12px;text-align:center;border-bottom:1px solid #f0ede5;font-variant-numeric:tabular-nums;color:#3d3b36;transition:background .12s}
+table.res tbody tr:last-child td{border-bottom:0}
+table.res td:first-child{color:var(--ink);font-weight:500}
+table.res b{font-weight:700;color:var(--ink)}
+table.res tbody tr:hover td{background:#faf8f3}
+table.res tr.ours td,table.res tbody tr.ours:hover td{background:var(--ours)}
+table.res tr.ours td:first-child{font-weight:600;box-shadow:inset 3px 0 0 var(--accent2)}
+table.res.many th{white-space:normal;padding:10px 7px 11px;vertical-align:bottom}table.res.many td{padding:11px 7px}
+table.res .ck{color:var(--ink)}table.res .cx{color:#c4c0b5}
+table.res u{text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--ink-faint)}
+/* column names explain themselves on hover, focus or tap */
+table.res th[data-tip]{cursor:help}
+table.res th[data-tip] .term{text-decoration:underline dotted var(--rule-strong);text-underline-offset:5px}
+table.res th[data-tip]:hover,table.res th[data-tip]:focus{color:var(--ink)}
+table.res th[data-tip]:hover .term,table.res th[data-tip]:focus .term{text-decoration-color:var(--accent2)}
+.tip{position:absolute;left:0;top:0;z-index:30;max-width:min(340px,calc(100vw - 24px));background:var(--ink);color:#fff;font:var(--fs-micro)/1.5 var(--body);padding:10px 14px;border-radius:12px;box-shadow:var(--shadow-lift);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .14s,transform .14s}
+.tip.on{opacity:1;transform:none}
+.tbl-note{text-align:center;font-size:.8125rem;line-height:1.5;color:var(--ink-faint);margin:12px 0 0}
 
-/* speed bars */
-.bars{max-width:760px;margin:0 auto}
-.bar{display:grid;grid-template-columns:240px 1fr 70px;align-items:center;gap:10px;margin:7px 0;font-size:var(--fs-small);line-height:1.5}
-.bar .track{background:#f1efe9;border-radius:4px;height:18px;overflow:hidden}
-.bar .fill{height:100%;background:#aaa69d;border-radius:4px}
-.bar.o .fill{background:var(--accent2)}
-.bar.o .name{font-weight:600}
-.bar .v{text-align:right;font-variant-numeric:tabular-nums}
-.bar .fill{min-width:3px}
-.speed-note{max-width:760px;margin:6px auto 0;text-align:center;font-size:var(--fs-small);line-height:1.5;color:var(--ink-soft)}
+/* speed: one card per task; bars to scale (linear) within a card */
+.speed-note{max-width:760px;margin:-14px auto 0;text-align:center;font-size:var(--fs-small);line-height:1.6;color:var(--ink-soft);text-wrap:balance}
+.speed-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px;align-items:start}
+.speed-card{background:var(--card);border:1px solid var(--rule);border-radius:var(--r-card);box-shadow:var(--shadow);padding:22px 22px 16px}
+.speed-card h3{font-size:var(--fs-h3);letter-spacing:-.01em}
+.speed-card .sc-sub{margin:4px 0 16px;font-size:.8125rem;line-height:1.4;color:var(--ink-faint)}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:6px 10px;padding:9px 0;font-size:var(--fs-micro);line-height:1.3;border-top:1px solid #f0ede5}
+.bar .name{color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .v{font:500 var(--fs-micro)/1.3 var(--head);font-variant-numeric:tabular-nums;color:var(--ink-soft)}
+.bar .track{grid-column:1/-1;background:var(--chip);border-radius:3px;height:6px;overflow:hidden}
+.bar .fill{height:100%;min-width:3px;background:#b3aea2;border-radius:3px;width:var(--w)}
+.bar.o .fill{background:linear-gradient(90deg,#e8813f,var(--accent2))}
+.bar.o .name,.bar.o .v{font-weight:600;color:var(--ink)}
+/* bars grow from zero when they scroll into view */
+.js .bars:not(.in) .fill{width:0}
+.bars .fill{transition:width 1s var(--ease)}
+@media (prefers-reduced-motion:reduce){.bars .fill{transition:none}}
 
-pre.bib{background:#f1efe9;border-radius:6px;padding:14px 16px;font:14.5px/1.55 'Roboto Mono',monospace;overflow-x:auto}
-footer{text-align:center;color:var(--ink-soft);font-size:var(--fs-small);padding:24px 0 40px}
-.community img.qr{display:block;width:280px;max-width:70vw;height:auto;margin:0 auto;border-radius:8px}
+.bib-box{position:relative}
+pre.bib{background:var(--card);border:1px solid var(--rule);border-radius:var(--r-card);box-shadow:var(--shadow);padding:22px 24px;font:14px/1.7 var(--mono);color:#3d3b36;overflow-x:auto;margin:0}
+.copy-btn{position:absolute;right:14px;top:14px;border:1px solid var(--rule-strong);background:var(--card);border-radius:999px;padding:6px 15px;font:500 14px/1.3 var(--head);color:var(--ink-soft);cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.copy-btn:hover{border-color:var(--ink-faint);color:var(--ink)}
+.copy-btn.done{background:var(--pill);border-color:var(--pill);color:#fff}
+.community h2.sec{font-size:1.75rem;margin-bottom:28px}
+.community img.qr{display:block;width:240px;max-width:70vw;height:auto;margin:0 auto;border-radius:var(--r-card);box-shadow:var(--shadow);border:1px solid var(--rule)}
+/* footer: a dark band that closes the page, like the cover that opens it */
+footer{background:#1f1e1c;color:#a8a499;text-align:center;font-size:var(--fs-micro);line-height:1.6;padding:44px 24px 48px}
+footer .wordmark{display:inline-block;font-size:2rem;margin-bottom:12px;background-image:linear-gradient(100deg,#6ea8e8 0%,#8fb8ea 30%,#f2935a 68%,#ee6f58 100%)}
+footer .foot-links{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 22px;margin:0 0 14px;font:500 var(--fs-micro)/1.4 var(--head)}
+footer a{color:#e9e5da;text-decoration-color:rgb(233 229 218 / 30%)}
+footer a:hover{color:#fff;text-decoration-color:var(--accent2)}
+footer p{margin:0}
 
 @media (max-width:760px){
-  /* phones: one swipeable chip row per dataset; method names above the videos in a smaller size so they fit their columns */
-  .picker{align-items:stretch;width:100%}.picker .row{max-width:100%;min-width:0;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
-  .picker .row .tab{flex:none}.picker .grp{flex:none;min-width:58px}
-  .methods-row{font-size:.62rem;padding:4px 2px 0;gap:2px}
-  .bar{grid-template-columns:1fr 56px;gap:2px 10px;margin:10px 0}.bar .name{grid-column:1/-1}
-  section.wrap{padding-top:52px;padding-bottom:52px}section.wrap.pane{padding-top:36px}h3.sub{margin-top:40px}
-  .wordmark{font-size:calc(3.4rem + 4pt)}:root{--fs-h1:calc(1.4rem + 4pt);--fs-small:calc(.75rem + 4pt)}
-  /* justified text leaves wide gaps in a phone-width column */
-  p.just,figcaption{text-align:left}
+  :root{--fs-h1:1.4375rem;--fs-h2:1.875rem;--fs-h3:1.1875rem;--fs-body:1.125rem;--fs-small:1rem;--fs-micro:.875rem;--sec:68px}
+  .wrap{padding:0 16px}header.wrap{padding:28px 16px 56px}.task-tabs{padding:var(--sec) 16px 0}.topbar .in{padding:0 16px}
+  h2.sec{margin-bottom:28px}h3.sub{margin:56px 0 16px}section.wrap.pane{padding-top:32px}
+  .authors{gap:0 16px}.logos img{height:36px}
+  .pill{padding:9px 17px 9px 14px}
+  /* the strip becomes a 2 x 2 block */
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat{padding:14px 8px 16px}.stat:nth-child(odd){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--rule)}
+  .stat .num{font-size:1.5rem;white-space:normal}.stat .lbl{font-size:.6875rem}
+  .news li{grid-template-columns:1fr;padding:13px 2px}.news time{line-height:1.6}
+  /* the task switch wraps to two rows of two */
+  .tabs[data-group="task"]{border-radius:22px;display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .tabs[data-group="task"] .tab{padding:9px 8px;border-radius:18px}
+  /* one swipeable chip row per dataset; method names above the clip in a smaller size so they fit their columns */
+  .picker{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px}
+  .picker .row{display:flex;align-items:center;gap:10px;min-width:0;max-width:100%}
+  .picker .chips{min-width:0}
+  .picker .grp{flex:none;text-align:left;font-size:.6875rem;max-width:7.5em;white-space:normal}
+  .picker .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .picker .chips .tab{flex:none}
+  .methods-row{font-size:.625rem;padding:6px 2px 5px;gap:2px}.methods-row.bottom{padding:5px 2px 6px}
+  .vw-show{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding:10px 10px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.vw-show .tab,.vw-show .grp{flex:none}.vw-show .hint{display:none}
+  .vw-bar .time{display:none}.vw-bar{gap:0;padding:6px}.vw-bar button{width:34px;height:34px}.vw-bar button.rate{min-width:44px;padding:0 4px}.vw-bar input[type=range]{margin:0 6px}
+  .vw-bar input[type=range]::-webkit-slider-thumb{transform:none;opacity:1}
+  .vw-big{width:56px;height:56px;margin:-28px 0 0 -28px}.vw-big svg{width:24px;height:24px}
+  .key{justify-content:flex-start;gap:4px 16px}
+  /* method names stay in view while a wide table scrolls sideways */
+  table.res th:first-child,table.res td:first-child{position:sticky;left:0;background:var(--card);z-index:1;padding-left:14px}
+  table.res tr.ours td:first-child{background:var(--ours)}
+  table.res th,table.res td{padding-left:9px;padding-right:9px}table.res caption{padding:10px 14px 8px}
+  .speed-grid{grid-template-columns:1fr;margin-top:28px}.speed-note{margin-top:-6px}
   /* the BibTeX block wraps instead of scrolling sideways */
-  pre.bib{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
-  .stats,.grid4,.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .stat{padding:12px 8px 10px}.stat .num{white-space:normal;font-size:calc(1.2rem + 4pt)}
-  .grid2{grid-template-columns:1fr}
+  pre.bib{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px}
+  .copy-btn{position:static;display:block;margin:0 0 10px auto}
+  .grid4,.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}
   .teaser .placeholder{grid-template-columns:repeat(3,1fr)}
+  .fig-card{padding:8px}figcaption{margin:10px 4px 4px}
 }
+@media (min-width:761px) and (max-width:1000px){.speed-grid{grid-template-columns:1fr;max-width:560px;margin-left:auto;margin-right:auto}}
 </style>
 </head>
 <body>
 
-<header class="wrap">
+<nav class="topbar" id="topbar" aria-label="Page sections">
+  <div class="in">
+    <a class="brand" href="#top" aria-label="EMR, back to the top">EMR</a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="navLinks"><span id="menuLbl">Sections</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+    <div class="nav-links" id="navLinks">
+      <a href="#news" data-spy="news">News</a>
+      <a href="#video" data-spy="video">Video</a>
+      <a href="#abstract" data-spy="abstract">Abstract</a>
+      <a href="#method" data-spy="method">Method</a>
+      <span class="seg" role="group" aria-label="Results">
+        <a href="#locomotion" data-task="locomotion">Locomotion</a>
+        <a href="#dexterous" data-task="dexterous">Dexterous hands</a>
+        <a href="#hoi" data-task="hoi">HOI</a>
+        <a href="#speed" data-task="speed">Speed</a>
+      </span>
+      <a href="#cite" data-spy="cite">Citation</a>
+    </div>
+    <span class="nav-cta">
+      <a class="pill sm opt" href="https://arxiv.org/abs/2612.03948" target="_blank" rel="noopener">Paper</a>
+      <a class="pill sm" href="https://github.com/Beat-in-our-hearts/EMR" target="_blank" rel="noopener">Code</a>
+    </span>
+  </div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+</nav>
+
+<header class="wrap" id="top">
   <div class="wordmark">EMR</div>
   <h1 class="title">Efficient and High-Fidelity Motion Retargeting for Humanoids and Dexterous Hands</h1>
-  <div class="authors"><span class="nw">Zuxing Lu<sup>1,2</sup></span> &nbsp; <span class="nw">Jinyi Sun<sup>2</sup></span> &nbsp; <span class="nw">Han Zhou<sup>2</sup></span> &nbsp; <span class="nw">Changyin Sun<sup>1,*</sup></span> &nbsp; <span class="nw">Xingxing Zuo<sup>2,*</sup></span></div>
+  <div class="authors"><span class="nw">Zuxing Lu<sup>1,2</sup></span><span class="nw">Jinyi Sun<sup>2</sup></span><span class="nw">Han Zhou<sup>2</sup></span><span class="nw">Changyin Sun<sup>1,*</sup></span><span class="nw">Xingxing Zuo<sup>2,*</sup></span></div>
   <div class="affil"><sup>1</sup>Southeast University &nbsp; <sup>2</sup>Mohamed bin Zayed University of Artificial Intelligence (MBZUAI)</div>
   <div class="affil"><sup>*</sup>Corresponding authors</div>
   <div class="logos"><img src="assets/img/logo_seu.png" alt="Southeast University"><img src="assets/img/logo_mbzuai.png" alt="MBZUAI"></div>
   <div class="links">
-    <a class="pill" href="https://arxiv.org/pdf/2612.03948" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z" opacity=".9"/></svg>Paper</a>
-    <a class="pill" href="https://arxiv.org/abs/2612.03948" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20" stroke="currentColor" stroke-width="3"/></svg>arXiv</a>
-    <a class="pill" href="https://github.com/Beat-in-our-hearts/EMR" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>Code</a>
-    <a class="pill" href="https://huggingface.co/datasets/seu-zuxing/EMR-Demo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6c0 1.7-3.6 3-8 3S4 7.7 4 6z"/></svg>Data</a>
+    <a class="pill" href="https://arxiv.org/pdf/2612.03948" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Paper</a>
+    <a class="pill" href="https://arxiv.org/abs/2612.03948" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.6C10.2 5.1 7.5 4.6 4 4.9v13c3.5-.3 6.2.2 8 1.7 1.8-1.5 4.5-2 8-1.7v-13c-3.5-.3-6.2.2-8 1.7zM12 6.6v13"/></svg>arXiv</a>
+    <a class="pill" href="https://github.com/Beat-in-our-hearts/EMR" target="_blank" rel="noopener"><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.36 9.36 0 0 1 12 6.84c.85 0 1.71.12 2.51.34 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.2 10.2 0 0 0 22 12.25C22 6.58 17.52 2 12 2z"/></svg>Code</a>
+    <a class="pill" href="https://huggingface.co/datasets/seu-zuxing/EMR-Demo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>Data</a>
   </div>
 
   <div class="teaser" id="teaser">
@@ -181,10 +410,10 @@ footer{text-align:center;color:var(--ink-soft);font-size:var(--fs-small);padding
   <p class="lead">EMR retargets human motion to humanoids and dexterous hands on a CPU, covering locomotion, dexterous manipulation and whole-body human-object interaction in one framework, 8&ndash;600&times; faster than contact-aware methods with less penetration and better contact.</p>
 
   <div class="stats">
-    <div class="stat"><div class="num"><span class="nw">1,302&ndash;1,823</span> <small>FPS</small></div><div class="lbl">Locomotion</div></div>
-    <div class="stat"><div class="num"><span class="nw">68&ndash;1,282</span> <small>FPS</small></div><div class="lbl">Dexterous hands</div></div>
-    <div class="stat"><div class="num"><span class="nw">120&ndash;141</span> <small>FPS</small></div><div class="lbl">Whole-body HOI</div></div>
-    <div class="stat"><div class="num">8&ndash;600&times;</div><div class="lbl">faster than <span class="nw">contact-aware</span> baselines</div></div>
+    <a class="stat" href="#locomotion" data-task="locomotion"><div class="num"><span class="nw">1,302&ndash;1,823</span> <small>FPS</small></div><div class="lbl">Locomotion</div></a>
+    <a class="stat" href="#dexterous" data-task="dexterous"><div class="num"><span class="nw">68&ndash;1,282</span> <small>FPS</small></div><div class="lbl">Dexterous hands</div></a>
+    <a class="stat" href="#hoi" data-task="hoi"><div class="num"><span class="nw">120&ndash;141</span> <small>FPS</small></div><div class="lbl">Whole-body HOI</div></a>
+    <a class="stat" href="#speed" data-task="speed"><div class="num">8&ndash;600&times;</div><div class="lbl">faster than <span class="nw">contact-aware</span> baselines</div></a>
   </div>
   <a class="scroll-cue" href="#news" aria-label="Scroll to the rest of the page"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></a>
 </header>
@@ -192,18 +421,19 @@ footer{text-align:center;color:var(--ink-soft);font-size:var(--fs-small);padding
 <section class="wrap narrow" id="news">
   <h2 class="sec">News</h2>
   <ul class="news">
-    <li><b>2026-12-09</b><a href="https://github.com/Beat-in-our-hearts/EMR/releases/tag/v0.2.0" target="_blank" rel="noopener">EMR v0.2.0</a> released: rewritten solvers &amp; evaluators (3&ndash;40&times; faster on 1 CPU core), BrainCo Revo2 hand &amp; locomotion <code>--window-repair</code>.</li>
-    <li><b>2026-12-08</b><a href="https://github.com/Beat-in-our-hearts/EMR/releases/tag/v0.1.9.2" target="_blank" rel="noopener">EMR v0.1.9.2</a>: <code>0.1.x</code> stable release with default jitter fixes (use <code>release/0.1</code> to reproduce the paper tables).</li>
-    <li><b>2026-12-07</b><a href="https://github.com/Beat-in-our-hearts/EMR/releases/tag/v0.1.8" target="_blank" rel="noopener">EMR v0.1.8</a>: expanded to 12 humanoids (Unitree G1/H2, Tien Kung 3.0, AgiBot X2/A3, Booster K1/T1, RoboParty RP1, LimX Oli, Fourier N1, EngineAI PM01/T800) and 6 robot hands (+ Wuji Hand 2.2, RP Hand, Linker Hand L20/O6).</li>
-    <li><b>2026-12-05</b><a href="https://github.com/Beat-in-our-hearts/EMR/releases/tag/v0.1.6" target="_blank" rel="noopener">EMR v0.1.6</a>: real-time causal streaming <a href="https://github.com/Beat-in-our-hearts/EMR/blob/main/docs/TELEOP.md" target="_blank" rel="noopener">teleoperation</a> and Linux / macOS Apple Silicon / Windows support.</li>
-    <li><b>2026-12-03</b>Video on <a href="https://youtu.be/x8dq0EiZ_So" target="_blank" rel="noopener">YouTube</a>.</li>
-    <li><b>2026-12-03</b>Paper on <a href="https://arxiv.org/abs/2612.03948" target="_blank" rel="noopener">arXiv</a>.</li>
-    <li><b>2026-12-02</b>Code released: <a href="https://github.com/Beat-in-our-hearts/EMR/releases/tag/v0.1.0" target="_blank" rel="noopener">EMR v0.1.0</a> with locomotion, dexterous and HOI retargeting, evaluation and benchmark splits.</li>
-    <li><b>2026-11-24</b>Retargeted demo motions on <a href="https://huggingface.co/datasets/seu-zuxing/EMR-Demo" target="_blank" rel="noopener">Hugging Face</a>.</li>
+    <li><time datetime="2026-12-09">2026-12-09</time><span><a href="https://github.com/Beat-in-our-hearts/EMR/releases/tag/v0.2.0" target="_blank" rel="noopener">EMR v0.2.0</a> released: rewritten solvers &amp; evaluators (3&ndash;40&times; faster on 1 CPU core), BrainCo Revo2 hand &amp; locomotion <code>--window-repair</code>.</span></li>
+    <li><time datetime="2026-12-08">2026-12-08</time><span><a href="https://github.com/Beat-in-our-hearts/EMR/releases/tag/v0.1.9.2" target="_blank" rel="noopener">EMR v0.1.9.2</a>: <code>0.1.x</code> stable release with default jitter fixes (use <code>release/0.1</code> to reproduce the paper tables).</span></li>
+    <li><time datetime="2026-12-07">2026-12-07</time><span><a href="https://github.com/Beat-in-our-hearts/EMR/releases/tag/v0.1.8" target="_blank" rel="noopener">EMR v0.1.8</a>: expanded to 12 humanoids (Unitree G1/H2, Tien Kung 3.0, AgiBot X2/A3, Booster K1/T1, RoboParty RP1, LimX Oli, Fourier N1, EngineAI PM01/T800) and 6 robot hands (+ Wuji Hand 2.2, RP Hand, Linker Hand L20/O6).</span></li>
+    <li><time datetime="2026-12-05">2026-12-05</time><span><a href="https://github.com/Beat-in-our-hearts/EMR/releases/tag/v0.1.6" target="_blank" rel="noopener">EMR v0.1.6</a>: real-time causal streaming <a href="https://github.com/Beat-in-our-hearts/EMR/blob/main/docs/TELEOP.md" target="_blank" rel="noopener">teleoperation</a> and Linux / macOS Apple Silicon / Windows support.</span></li>
+    <li><time datetime="2026-12-03">2026-12-03</time><span>Video on <a href="https://youtu.be/x8dq0EiZ_So" target="_blank" rel="noopener">YouTube</a>.</span></li>
+    <li><time datetime="2026-12-03">2026-12-03</time><span>Paper on <a href="https://arxiv.org/abs/2612.03948" target="_blank" rel="noopener">arXiv</a>.</span></li>
+    <li><time datetime="2026-12-02">2026-12-02</time><span>Code released: <a href="https://github.com/Beat-in-our-hearts/EMR/releases/tag/v0.1.0" target="_blank" rel="noopener">EMR v0.1.0</a> with locomotion, dexterous and HOI retargeting, evaluation and benchmark splits.</span></li>
+    <li><time datetime="2026-11-24">2026-11-24</time><span>Retargeted demo motions on <a href="https://huggingface.co/datasets/seu-zuxing/EMR-Demo" target="_blank" rel="noopener">Hugging Face</a>.</span></li>
   </ul>
+  <button class="more-btn" id="newsMore" type="button" aria-expanded="false" hidden></button>
 </section>
 
-<section class="wrap" id="v020">
+<section class="wrap band" id="v020">
   <h2 class="sec">EMR v0.2.0: Speed &amp; Expanded Robot Support</h2>
   <figure class="fig-card">
     <video muted loop playsinline controls preload="none" poster="assets/img/v020_speed_boom_poster.jpg" data-src="assets/video/v020_speed_boom.mp4" aria-label="Animated comparison showing EMR v0.2.0 exceeding the v0.1.0 scale across locomotion (3.6x), dexterous manipulation (1.3x / 1.7x) and whole-body HOI (3.7x) on one CPU thread"></video>
@@ -211,34 +441,35 @@ footer{text-align:center;color:var(--ink-soft);font-size:var(--fs-small);padding
   </figure>
 </section>
 
-<section class="wrap narrow">
+<section class="wrap narrow" id="video">
   <h2 class="sec">Video</h2>
   <div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/x8dq0EiZ_So" title="EMR: Efficient and High-Fidelity Motion Retargeting for Humanoids and Dexterous Hands" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
 </section>
 
-<section class="wrap narrow">
+<section class="wrap narrow" id="demo">
   <h2 class="sec">Demo Video</h2>
   <video class="demo" muted loop playsinline controls preload="none" poster="assets/video/demo_poster.jpg" data-src="assets/video/demo.mp4" aria-label="EMR results in one scene: locomotion, whole-body human-object interaction and dexterous hands"></video>
 </section>
 
-<section class="wrap narrow">
+<section class="wrap narrow band" id="abstract">
   <h2 class="sec">Abstract</h2>
   <p class="just">Large-scale human motion datasets offer a scalable path toward general-purpose humanoid robots, but transferring human demonstrations to robot embodiments requires kinematic retargeting for locomotion, dexterous manipulation, and whole-body human-object interaction (HOI). Most existing methods address a single domain and face a trade-off between speed and physical fidelity: fast retargeters ignore contact and collision geometry, whereas contact-aware optimizers run at a few frames per second. We present Efficient and High-Fidelity Motion Retargeting (EMR), a unified kinematic retargeting framework that efficiently solves all three tasks on a CPU. To avoid costly online mesh collision queries, EMR precomputes lightweight geometric proxies to construct compact linearized constraints and prunes them to maintain a fixed computational budget. Across six datasets, two humanoids, and two dexterous hands, EMR runs 8&ndash;600&times; faster than contact-aware baselines on a single CPU thread, cuts foot-penetration frames by 2.5&ndash;9.5 percentage points to zero, and improves penetration-gated contact rates by 18&ndash;30 percentage points over the best geometry-agnostic dexterous method, providing substantially higher-quality references for robot policy learning.</p>
 </section>
 
-<section class="wrap">
+<section class="wrap band" id="method">
   <h2 class="sec">Method overview</h2>
-  <figure class="fig-card"><a href="assets/img/overview.jpg" target="_blank" rel="noopener"><img src="assets/img/overview.jpg" alt="EMR overview: human motions, one constrained kinematic optimization subject to no floor penetration, no self-collision and no object penetration, locomotion, dexterous manipulation and whole-body HOI; offline geometric proxies with fixed-size row pruning"></a>
+  <figure class="fig-card"><a class="zoomable" href="assets/img/overview.jpg" target="_blank" rel="noopener"><img src="assets/img/overview.jpg" alt="EMR overview: human motions, one constrained kinematic optimization subject to no floor penetration, no self-collision and no object penetration, locomotion, dexterous manipulation and whole-body HOI; offline geometric proxies with fixed-size row pruning"></a>
     <figcaption>Overview of EMR. Top: locomotion and dexterous manipulation share one constrained kinematic optimization and compose into whole-body HOI. Bottom: offline geometric proxies for the floor, self-collision and objects, with fixed-size constraint pruning.</figcaption>
   </figure>
 </section>
 
 <div class="task-tabs" id="results">
-  <div class="tabs" data-group="task">
-    <button class="tab on" data-pane="p-loco">Locomotion</button>
-    <button class="tab" data-pane="p-dex">Dexterous hands</button>
-    <button class="tab" data-pane="p-hoi">Human-object interaction</button>
-    <button class="tab" data-pane="p-speed">Speed</button>
+  <p class="eyebrow">Results</p>
+  <div class="tabs" data-group="task" role="tablist" aria-label="Results by task">
+    <button class="tab on" type="button" role="tab" aria-selected="true" aria-controls="p-loco" data-task="locomotion">Locomotion</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="p-dex" data-task="dexterous" tabindex="-1">Dexterous hands</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="p-hoi" data-task="hoi" tabindex="-1">Human-object interaction</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="p-speed" data-task="speed" tabindex="-1">Speed</button>
   </div>
 </div>
 
@@ -246,19 +477,12 @@ footer{text-align:center;color:var(--ink-soft);font-size:var(--fs-small);padding
 <section class="wrap pane on" id="p-loco">
   <h2 class="sec">Locomotion retargeting</h2>
   <h3 class="sub">Comparison with baselines</h3>
-  <div class="card wide">
-    <div class="methods-row"><span>Human (SOMA)</span><span class="o">EMR</span><span>GMR</span></div>
-    <video id="loco-base" muted loop playsinline preload="none" poster="assets/video/lococmp_fall.jpg" data-src="assets/video/lococmp_fall.mp4"></video>
-    <div class="methods-row"><span>UMR</span><span>OmniRetarget</span><span>SOMA-Retargeter</span></div>
-  </div>
+  <div class="viewer" id="vw-loco-base"></div>
   <div class="key"><span><i style="background:#db3330"></i>robot below the floor</span><span><i style="background:#f28c1a"></i>two links of the robot inside each other</span><span><i style="background:#edcc1a"></i>foot floating while the human foot is planted</span></div>
   <div class="picker tabs small" id="loco-base-clips"></div>
 
   <h3 class="sub">Two robots, one clip</h3>
-  <div class="card wide">
-    <div class="methods-row"><span>Human (SOMA)</span><span class="o">Unitree G1</span><span class="o">Unitree H2</span></div>
-    <video id="loco-main" muted loop playsinline preload="none" poster="assets/video/loco_lafan1_dance.jpg" data-src="assets/video/loco_lafan1_dance.mp4"></video>
-  </div>
+  <div class="viewer" id="vw-loco-main"></div>
   <div class="picker tabs small" id="loco-vids"></div>
   <p class="vnote">These clips are lightly smoothed in time for display; the comparison above, the tables and the paper use the raw solver output.</p>
 
@@ -266,7 +490,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:var(--fs-small);padding
   <div class="tbl-wrap">
   <table class="res">
     <caption>LAFAN1, Unitree G1</caption>
-    <thead><tr><th>Method</th><th>MPJPE &darr;</th><th>g-MPJPE &darr;</th><th>Foot@2 &darr;</th><th>Float &darr;</th><th>Slide &darr;</th><th>Self@10 &darr;</th><th>FPS &uarr;</th></tr></thead>
+    <thead><tr><th>Method</th><th data-tip="Mean keypoint position error relative to the hips, against the human skeleton scaled to the robot (mm)." tabindex="0"><span class="term">MPJPE</span> &darr;</th><th data-tip="Mean keypoint position error in the world frame; it also counts root drift and wrong stride length (mm)." tabindex="0"><span class="term">g-MPJPE</span> &darr;</th><th data-tip="Share of frames where a foot is more than 2 mm below the floor (%)." tabindex="0"><span class="term">Foot@2</span> &darr;</th><th data-tip="Share of the human foot-contact frames where the robot foot is more than 30 mm above the floor (%)." tabindex="0"><span class="term">Float</span> &darr;</th><th data-tip="Mean horizontal speed of the sole while the human foot is planted (cm/s)." tabindex="0"><span class="term">Slide</span> &darr;</th><th data-tip="Share of frames where two robot links are more than 10 mm inside each other (%)." tabindex="0"><span class="term">Self@10</span> &darr;</th><th data-tip="Solve-only frames per second on one CPU thread." tabindex="0"><span class="term">FPS</span> &uarr;</th></tr></thead>
     <tbody>
       <tr class="ours"><td>EMR (SOMA)</td><td>63.2</td><td>86.4</td><td><b>0</b></td><td><u>0.01</u></td><td><b>4.7</b></td><td><b>0</b></td><td><b>1,823</b></td></tr>
       <tr class="ours"><td>EMR (SMPL-X)</td><td><b>53.1</b></td><td><b>59.1</b></td><td><b>0</b></td><td><b>&lt;0.01</b></td><td><u>5.5</u></td><td><b>0</b></td><td><u>1,820</u></td></tr>
@@ -277,6 +501,8 @@ footer{text-align:center;color:var(--ink-soft);font-size:var(--fs-small);padding
     </tbody>
   </table>
   </div>
+  <p class="tbl-note">Hover or tap a column name for its definition. Best in bold, second best underlined.</p>
+  <div class="pane-next"><button class="pill" type="button" data-task="dexterous">Next: Dexterous hands &rarr;</button></div>
 </section>
 
 <!-- ============ DEXTEROUS ============ -->
@@ -287,10 +513,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:var(--fs-small);padding
     <button class="tab" data-hand="dex5">Unitree Dex5-1</button>
   </div>
   <h3 class="sub">Comparison with baselines</h3>
-  <div class="card wide">
-    <div class="methods-row"><span>Human (MANO)</span><span class="o">EMR (HM)</span><span class="o">EMR (KP)</span><span>AnyTeleop-P</span><span>GeoRT</span><span>TopoRetarget</span><span id="dex-omni">OmniRetarget</span></div>
-    <video id="dex-main" muted loop playsinline autoplay preload="metadata" poster="assets/video/dexcmp_sharpa_scissors.jpg" src="assets/video/dexcmp_sharpa_scissors.mp4"></video>
-  </div>
+  <div class="viewer" id="vw-dex"></div>
   <div class="key"><span><i style="background:#db3330"></i>human contact / robot more than 2 mm inside the object</span><span><i style="background:#5c8fdb"></i>robot finger pads</span><span><i style="background:#9ec79e"></i>object (translucent)</span><span>HM: Hand mesh + Object mesh; KP: Keypoints + Object mesh</span></div>
   <div class="picker tabs small" id="dex-clips"></div>
 
@@ -298,27 +521,23 @@ footer{text-align:center;color:var(--ink-soft);font-size:var(--fs-small);padding
   <div class="tbl-wrap">
   <table class="res" id="dex-table">
     <caption id="dex-cap"></caption>
-    <thead><tr><th>Method</th><th>Contact-aware</th><th>C@2/P3 &uarr;</th><th>C@5/P2 &uarr;</th><th>F1@5 &uarr;</th><th>Max &darr;</th><th>Pen@2 &darr;</th><th>FPS &uarr;</th></tr></thead>
+    <thead><tr><th>Method</th><th data-tip="Whether the method uses contact or collision geometry in the solve." tabindex="0"><span class="term">Contact-aware</span></th><th data-tip="Contact@2/P3: share of the human contact points that the robot hand reaches within 2 mm while the touching link is at most 3 mm inside the object (%)." tabindex="0"><span class="term">C@2/P3</span> &uarr;</th><th data-tip="Contact@5/P2: share of the human contact points that the robot hand reaches within 5 mm while the touching link is at most 2 mm inside the object (%)." tabindex="0"><span class="term">C@5/P2</span> &uarr;</th><th data-tip="Agreement between the human and the robot contact areas on the object, with a 5 mm threshold (F1 score, %)." tabindex="0"><span class="term">F1@5</span> &uarr;</th><th data-tip="Deepest penetration of the hand into the object in a clip, median over clips (mm)." tabindex="0"><span class="term">Max</span> &darr;</th><th data-tip="Share of frames where the hand is more than 2 mm inside the object (%)." tabindex="0"><span class="term">Pen@2</span> &darr;</th><th data-tip="Solve-only frames per second on one CPU thread." tabindex="0"><span class="term">FPS</span> &uarr;</th></tr></thead>
     <tbody></tbody>
   </table>
   </div>
+  <p class="tbl-note">Hover or tap a column name for its definition. Best in bold, second best underlined.</p>
+  <div class="pane-next"><button class="pill ghost" type="button" data-task="locomotion">&larr; Locomotion</button><button class="pill" type="button" data-task="hoi">Next: Human-object interaction &rarr;</button></div>
 </section>
 
 <!-- ============ HOI ============ -->
 <section class="wrap pane" id="p-hoi">
   <h2 class="sec">Whole-body human-object interaction</h2>
   <h3 class="sub">Four robots, one clip</h3>
-  <div class="card wide">
-    <div class="methods-row"><span>Human (SMPL-X, MANO)</span><span class="o">G1 + SHARPA Wave</span><span class="o">G1 + Dex5-1</span><span class="o">H2 + SHARPA Wave</span><span class="o">H2 + Dex5-1</span></div>
-    <video id="hoi-main" muted loop playsinline preload="none" poster="assets/video/hoi_robots4_s1_cup_drink_1.jpg" data-src="assets/video/hoi_robots4_s1_cup_drink_1.mp4"></video>
-  </div>
+  <div class="viewer" id="vw-hoi-main"></div>
   <div class="picker tabs small" id="hoi-clips"></div>
 
   <h3 class="sub">Comparison with baselines</h3>
-  <div class="card wide">
-    <div class="methods-row"><span>Human (SMPL-X, MANO)</span><span class="o">EMR</span><span>HOI-Retarget</span><span>OmniRetarget</span><span>RoboKit</span><span>OTRetarget (unofficial)</span></div>
-    <video id="hoi-base" muted loop playsinline preload="none" poster="assets/video/hoicmp_cup.jpg" data-src="assets/video/hoicmp_cup.mp4"></video>
-  </div>
+  <div class="viewer" id="vw-hoi-base"></div>
   <div class="key"><span><i style="background:#e61f1f"></i>object red: a hand more than 5 mm inside</span><span><i style="background:#f2e61a"></i>object yellow: the hand does not reach it</span></div>
   <div class="picker tabs small" id="hoi-base-clips"></div>
 
@@ -326,7 +545,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:var(--fs-small);padding
   <div class="tbl-wrap">
   <table class="res many">
     <caption>GRAB, G1 + SHARPA Wave</caption>
-    <thead><tr><th>Method</th><th>C@2/P3 &uarr;</th><th>C@5/P2 &uarr;</th><th>Pen@2 &darr;</th><th>Max &darr;</th><th>Self pen. &darr;</th><th>Joint acc. &darr;</th><th>Limb dir. &darr;</th><th>Drift &darr;</th><th>FPS &uarr;</th></tr></thead>
+    <thead><tr><th>Method</th><th data-tip="Contact@2/P3: share of the human contact points that the robot hand reaches within 2 mm while the touching link is at most 3 mm inside the object (%)." tabindex="0"><span class="term">C@2/P3</span> &uarr;</th><th data-tip="Contact@5/P2: share of the human contact points that the robot hand reaches within 5 mm while the touching link is at most 2 mm inside the object (%)." tabindex="0"><span class="term">C@5/P2</span> &uarr;</th><th data-tip="Share of frames where the hand is more than 2 mm inside the object (%)." tabindex="0"><span class="term">Pen@2</span> &darr;</th><th data-tip="Deepest penetration of the hand into the object in a clip, median over clips (mm)." tabindex="0"><span class="term">Max</span> &darr;</th><th data-tip="Penetration between the hands and the robot body (mm)." tabindex="0"><span class="term">Self pen.</span> &darr;</th><th data-tip="RMS acceleration of the body joints; lower is smoother (rad/s&sup2;)." tabindex="0"><span class="term">Joint acc.</span> &darr;</th><th data-tip="Error of the robot limb directions against the human (deg)." tabindex="0"><span class="term">Limb dir.</span> &darr;</th><th data-tip="Mean drift of the object from the scaled human object path (mm)." tabindex="0"><span class="term">Drift</span> &darr;</th><th data-tip="Solve-only frames per second on one CPU thread." tabindex="0"><span class="term">FPS</span> &uarr;</th></tr></thead>
     <tbody>
       <tr class="ours"><td>EMR</td><td><u>16.6</u></td><td><b>48.7</b></td><td><u>4.5</u></td><td>12.5</td><td><b>1.3</b></td><td><b>1.68</b></td><td><b>6.4</b></td><td><b>52</b></td><td><b>124</b></td></tr>
       <tr><td>HOI-Retarget</td><td>15.3</td><td>24.0</td><td>74.1</td><td>36.3</td><td>52.1</td><td><u>2.33</u></td><td>10.9</td><td>78</td><td><u>14.8</u></td></tr>
@@ -336,45 +555,53 @@ footer{text-align:center;color:var(--ink-soft);font-size:var(--fs-small);padding
     </tbody>
   </table>
   </div>
+  <p class="tbl-note">Hover or tap a column name for its definition. Best in bold, second best underlined.</p>
+  <div class="pane-next"><button class="pill ghost" type="button" data-task="dexterous">&larr; Dexterous hands</button><button class="pill" type="button" data-task="speed">Next: Speed &rarr;</button></div>
 </section>
 
 <!-- ============ SPEED ============ -->
 <section class="wrap pane" id="p-speed">
   <h2 class="sec">Speed</h2>
   <p class="speed-note">Paper tables (<code>v0.1.x</code>): solve-only frames per second on one CPU thread; bars to scale (linear) within each task. * not contact-aware: no contact or collision geometry in the solve. See <a href="#v020">EMR v0.2.0</a> above for the latest 3&ndash;40&times; single-core speed-ups.</p>
-  <h3 class="sub">Locomotion: frames per second, LAFAN1, Unitree G1</h3>
-  <div class="bars" id="bars-loco"></div>
-  <h3 class="sub">Dexterous hands: frames per second, GRAB, SHARPA Wave</h3>
-  <div class="bars" id="bars-dex"></div>
-  <h3 class="sub">Whole-body human-object interaction: frames per second, GRAB, G1 + SHARPA Wave</h3>
-  <div class="bars" id="bars-hoi"></div>
+  <div class="speed-grid">
+    <div class="speed-card"><h3>Locomotion</h3><p class="sc-sub">Frames per second, LAFAN1, Unitree G1</p><div class="bars" id="bars-loco"></div></div>
+    <div class="speed-card"><h3>Dexterous hands</h3><p class="sc-sub">Frames per second, GRAB, SHARPA Wave</p><div class="bars" id="bars-dex"></div></div>
+    <div class="speed-card"><h3>Whole-body HOI</h3><p class="sc-sub">Frames per second, GRAB, G1 + SHARPA Wave</p><div class="bars" id="bars-hoi"></div></div>
+  </div>
+  <div class="pane-next"><button class="pill ghost" type="button" data-task="hoi">&larr; Human-object interaction</button></div>
 </section>
 
-<section class="wrap narrow community">
+<section class="wrap narrow community band" id="community">
   <h2 class="sec">EMR WeChat group / EMR 技术交流群</h2>
   <img class="qr" src="assets/img/wechat_group.png" alt="Scan with WeChat to open the EMR discussion group page (EMR 技术交流群)" width="280">
 </section>
 
-<section class="wrap narrow">
+<section class="wrap narrow" id="cite">
   <h2 class="sec">Citation</h2>
-<pre class="bib">@article{lu2026emr,
+<div class="bib-box"><button class="copy-btn" id="bibCopy" type="button">Copy BibTeX</button>
+<pre class="bib" id="bibText">@article{lu2026emr,
   title   = {EMR: Efficient and High-Fidelity Motion Retargeting
              for Humanoids and Dexterous Hands},
   author  = {Lu, Zuxing and Sun, Jinyi and Zhou, Han and Sun, Changyin and Zuo, Xingxing},
   journal = {arXiv preprint arXiv:2612.03948},
   year    = {2026}
-}</pre>
+}</pre></div>
 </section>
-<footer>Motion Data by Bones Studio (BONES-SEED showcase clips) &middot; Code released under <a href="https://github.com/Beat-in-our-hearts/EMR/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0</a>.</footer>
+<footer>
+  <div class="wordmark" aria-hidden="true">EMR</div>
+  <div class="foot-links"><a href="https://arxiv.org/abs/2612.03948" target="_blank" rel="noopener">Paper</a><a href="https://github.com/Beat-in-our-hearts/EMR" target="_blank" rel="noopener">Code</a><a href="https://huggingface.co/datasets/seu-zuxing/EMR-Demo" target="_blank" rel="noopener">Data</a><a href="https://youtu.be/x8dq0EiZ_So" target="_blank" rel="noopener">Video</a></div>
+  <p>Motion Data by Bones Studio (BONES-SEED showcase clips) &middot; Code released under <a href="https://github.com/Beat-in-our-hearts/EMR/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0</a>.</p>
+</footer>
+
+<dialog class="zoom" id="zoom" aria-label="Enlarged figure"><img alt=""></dialog>
+<div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-// Tabs for the task panes.
-document.querySelectorAll('.tabs[data-group="task"] .tab').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.tabs[data-group="task"] .tab').forEach(x => x.classList.toggle('on', x === b));
-  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === b.dataset.pane));
-  observeVideos();
-});
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
+/* ---------- clip data ---------- */
+// Clips are [file stem, dataset or robot, label, flag]; one chip row per dataset.
 // Locomotion: EMR against the baselines on six clips.
 const LOCO_BASE = [['fall','LAFAN1, Unitree G1','fall and get up'],['jump','LAFAN1, Unitree G1','jumps'],['sprint','LAFAN1, Unitree G1','sprint'],
   ['style','100STYLE, Unitree H2','cross-over walk'],['sit','BONES-SEED, Unitree H2','sit cross-legged'],['carry','BONES-SEED, Unitree H2','carry a heavy box']];
@@ -418,36 +645,6 @@ const DEX = {
       ['TopoRetarget',0,Y,'5.9','21.9','44.0','<u>1.3</u>','<b>0.1</b>','3'],
       ['OmniRetarget',0,Y,'11.1','38.8','53.1','<b>1.0</b>','<u>1.6</u>','2']]}
 };
-function setHand(h){
-  const d = DEX[h];
-  document.querySelectorAll('#dex-hand .tab').forEach(t => t.classList.toggle('on', t.dataset.hand === h));
-  // OmniRetarget was not run on ARCTIC (articulated objects): its column is empty there
-  clipPicker('dex-clips', 'dex-main', '', d.clips, id => {
-    const c = d.clips.find(x => x[0] === id);
-    document.getElementById('dex-omni').textContent = c && c[3] ? 'OmniRetarget (not supported on ARCTIC)' : 'OmniRetarget';
-  });
-  document.getElementById('dex-cap').textContent = d.cap;
-  document.querySelector('#dex-table tbody').innerHTML = d.rows.map(r => `<tr${r[1]?' class="ours"':''}><td>${r[0]}</td>${r.slice(2).map(x=>`<td>${x}</td>`).join('')}</tr>`).join('');
-}
-document.querySelectorAll('#dex-hand .tab').forEach(t => t.onclick = () => setHand(t.dataset.hand));
-setHand('sharpa');
-
-// Clip picker: items are [file stem, dataset, label]; one chip row per dataset; the chosen clip plays in one video.
-function clipPicker(pickerId, videoId, prefix, items, onSet){
-  const v = document.getElementById(videoId), box = document.getElementById(pickerId);
-  const set = id => {
-    v.poster = `assets/video/${prefix}${id}.jpg`;
-    v.dataset.src = `assets/video/${prefix}${id}.mp4`;
-    if (v.src || v.autoplay) { v.src = v.dataset.src; v.play().catch(()=>{}); }
-    box.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.id === id));
-    if (onSet) onSet(id);
-  };
-  const groups = [...new Set(items.map(i => i[1]))];
-  box.innerHTML = groups.map(g => `<div class="row"><span class="grp">${g}</span>` +
-    items.filter(i => i[1] === g).map(([id,,n]) => `<button class="tab" data-id="${id}">${n}</button>`).join('') + '</div>').join('');
-  box.querySelectorAll('.tab').forEach(t => t.onclick = () => set(t.dataset.id));
-  set(items[0][0]);
-}
 
 // HOI: four robots on 13 real-size clips; EMR against the baselines.
 const HOI = [['s1_cup_drink_1','GRAB','drink from a cup'],['s1_teapot_pour_1','GRAB','pour from a teapot'],['s1_toothpaste_squeeze_1','GRAB','squeeze toothpaste'],
@@ -457,7 +654,6 @@ const HOI = [['s1_cup_drink_1','GRAB','drink from a cup'],['s1_teapot_pour_1','G
   ['arctic_s01_microwave_grab_01','ARCTIC','hold a microwave'],
   ['arctic_s01_microwave_use_01','ARCTIC','open a microwave'],['arctic_s01_scissors_use_02','ARCTIC','use scissors']];
 const HOI_BASE = [['cup','G1 + SHARPA Wave','drink from a cup'],['phone','G1 + Dex5-1','phone call'],['teapot','H2 + SHARPA Wave','pour from a teapot'],['wineglass','H2 + Dex5-1','hand over a wine glass']];
-clipPicker('hoi-clips', 'hoi-main', 'hoi_robots4_', HOI);
 
 // Locomotion: SOMA human, G1 and H2 (EMR) on one clip.
 const LOCO_VIDS = [["lafan1_dance", "LAFAN1", "dance"],
@@ -480,11 +676,200 @@ const LOCO_VIDS = [["lafan1_dance", "LAFAN1", "dance"],
   ["bones_salsa", "BONES-SEED", "salsa steps"],
   ["bones_cheer", "BONES-SEED", "stadium cheer"],
   ["bones_boxing", "BONES-SEED", "shadow boxing"]];
-clipPicker('loco-vids', 'loco-main', 'loco_', LOCO_VIDS);
-clipPicker('hoi-base-clips', 'hoi-base', 'hoicmp_', HOI_BASE);
-clipPicker('loco-base-clips', 'loco-base', 'lococmp_', LOCO_BASE);
 
-// Speed bars: linear scale within each task (single CPU thread, solve-only FPS from the paper tables).
+/* ---------- clip viewer ----------
+   Every clip is one video of equal panels (cols x rows, GAP px apart), one panel per method. The viewer adds:
+   a choice of the methods shown (the chosen panels are redrawn larger on a canvas), play / pause, a time slider
+   (arrow keys step one frame), slow motion, previous / next clip and full screen. A clip loads when its card
+   nears the screen and plays only while on screen. */
+const GAP = 4, FPS = 30, RATES = [1, 0.5, 0.25];
+// a strip of five or more panels is unreadable at phone width: there it opens on the three panels given as `phone`
+const PHONE = matchMedia('(max-width:760px)').matches;
+const ICON = {
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z"/></svg>',
+  prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.4v14H6zM19 5v14L9.5 12z"/></svg>',
+  next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 5H18v14h-2.4zM5 5v14l9.5-7z"/></svg>',
+  full: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v2.2H6.2V10H4zM14 4h6v6h-2.2V6.2H14zM4 14h2.2v3.8H10V20H4zM17.8 14H20v6h-6v-2.2h3.8z"/></svg>'
+};
+const viewers = [];
+function viewer(id, o){
+  const root = document.getElementById(id), box = document.getElementById(o.picker);
+  const C = o.cols, R = o.rows || 1, M = o.methods.length;
+  let clips = o.clips, cur = 0, shown = o.methods.map((_, i) => i);
+  let want = !CALM, vis = false, drag = false, loop = 0, rate = 0;
+  root.innerHTML = `
+    <div class="card wide vw-card">
+      <div class="vw-show" role="group" aria-label="Methods shown"><span class="grp">Show</span>${
+        o.methods.map(([n, ours], i) => `<button class="tab on${ours ? ' o' : ''}" type="button" aria-pressed="true" data-m="${i}">${n}</button>`).join('')
+      }<button class="tab all" type="button" hidden>Show all</button><span class="hint">Untick a method to enlarge the others.</span></div>
+      <div class="vw-stage">
+        <div class="methods-row top"></div>
+        <div class="vw-media"><video muted loop playsinline preload="none"></video><canvas hidden></canvas>
+          <button class="vw-big" type="button" aria-label="Play" tabindex="-1">${ICON.play}</button><div class="vw-spin"></div></div>
+        <div class="methods-row bottom"></div>
+      </div>
+      <div class="vw-bar">
+        <button class="b-prev" type="button" aria-label="Previous clip" title="Previous clip">${ICON.prev}</button>
+        <button class="b-play" type="button" aria-label="Pause">${ICON.pause}</button>
+        <button class="b-next" type="button" aria-label="Next clip" title="Next clip">${ICON.next}</button>
+        <input type="range" min="0" max="1" step="${(1 / FPS).toFixed(4)}" value="0" aria-label="Time in the clip; arrow keys step one frame" title="Drag to scrub; arrow keys step one frame">
+        <span class="time">0.0 / 0.0 s</span>
+        <button class="rate" type="button" aria-label="Playback speed" title="Playback speed">1&times;</button>
+        <button class="b-full" type="button" aria-label="Full screen" title="Full screen">${ICON.full}</button>
+      </div>
+    </div>`;
+  const card = $('.vw-card', root), stage = $('.vw-stage', root), media = $('.vw-media', root), v = $('video', root), cv = $('canvas', root);
+  const ctx = cv.getContext('2d'), still = new Image();
+  const range = $('input', root), time = $('.time', root), bPlay = $('.b-play', root), bRate = $('.rate', root);
+  const top = $('.methods-row.top', root), bottom = $('.methods-row.bottom', root), allBtn = $('.tab.all', root);
+  const cropped = () => shown.length < M;
+  // panels per row of what is drawn: every chosen panel side by side; a clip with rows keeps its column count (four panels: 2 x 2)
+  const outCols = () => R === 1 ? shown.length : shown.length === 4 ? 2 : Math.min(shown.length, C);
+  const name = i => (o.label && o.label(i, clips[cur])) || o.methods[i][0];
+
+  function labels(){
+    const oc = outCols(), span = i => `<span${o.methods[i][1] ? ' class="o"' : ''}>${name(i)}</span>`;
+    top.innerHTML = shown.slice(0, oc).map(span).join('');
+    const rest = shown.slice(oc);
+    bottom.innerHTML = rest.map(span).join('') + '<span></span>'.repeat(rest.length ? oc - rest.length : 0);
+    bottom.hidden = !rest.length;
+  }
+  // the chosen panels, cut out of the current frame (or of the poster before the clip has loaded)
+  function draw(){
+    if (!cropped()) return;
+    const src = v.readyState >= 2 ? v : (still.complete && still.naturalWidth ? still : null);
+    if (!src) return;
+    const W = src.videoWidth || src.naturalWidth, H = src.videoHeight || src.naturalHeight;
+    const cw = (W - (C - 1) * GAP) / C, ch = (H - (R - 1) * GAP) / R, oc = outCols(), or = Math.ceil(shown.length / oc);
+    const w = Math.round(oc * cw + (oc - 1) * GAP), h = Math.round(or * ch + (or - 1) * GAP);
+    if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
+    stage.style.setProperty('--ar', (w / h).toFixed(4));
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+    shown.forEach((m, k) => ctx.drawImage(src, (m % C) * (cw + GAP), Math.floor(m / C) * (ch + GAP), cw, ch,
+      (k % oc) * (cw + GAP), Math.floor(k / oc) * (ch + GAP), cw, ch));
+  }
+  function run(){
+    const me = ++loop;
+    const step = () => {
+      if (me !== loop) return;
+      draw();
+      if (!v.paused && cropped()) v.requestVideoFrameCallback ? v.requestVideoFrameCallback(step) : requestAnimationFrame(step);
+    };
+    step();
+  }
+  function setShown(list){
+    shown = list.slice().sort((a, b) => a - b);
+    $$('.tab[data-m]', root).forEach(t => { const on = shown.includes(+t.dataset.m); t.classList.toggle('on', on); t.setAttribute('aria-pressed', on); });
+    allBtn.hidden = !cropped();
+    cv.hidden = !cropped(); media.classList.toggle('crop', cropped()); stage.classList.toggle('crop', cropped());
+    labels(); run();
+  }
+  $$('.tab[data-m]', root).forEach(t => t.onclick = () => {
+    const m = +t.dataset.m, has = shown.includes(m);
+    if (has && shown.length === 1) return;                       // one method always stays
+    setShown(has ? shown.filter(x => x !== m) : shown.concat(m));
+  });
+  allBtn.onclick = () => setShown(o.methods.map((_, i) => i));
+
+  const fmt = t => (isFinite(t) ? t : 0).toFixed(1);
+  const fill = () => range.style.setProperty('--p', (100 * range.value / (+range.max || 1)).toFixed(2) + '%');
+  const clock = () => { if (!drag) range.value = v.currentTime; fill(); time.textContent = `${fmt(v.currentTime)} / ${fmt(v.duration)} s`; };
+  const tick = () => { clock(); if (!v.paused) requestAnimationFrame(tick); };
+  const load = () => { if (v.dataset.src && v.getAttribute('src') !== v.dataset.src){ v.src = v.dataset.src; media.classList.add('loading'); } };
+  const sync = () => { if (vis && want){ load(); v.play().catch(() => {}); } else v.pause(); ui(); };
+  function ui(){
+    const off = !want;
+    bPlay.innerHTML = off ? ICON.play : ICON.pause; bPlay.setAttribute('aria-label', off ? 'Play' : 'Pause');
+    media.classList.toggle('paused', off);
+  }
+  const toggle = () => { want = !want; sync(); };
+  bPlay.onclick = toggle; media.onclick = toggle;
+  v.addEventListener('loadedmetadata', () => { range.max = v.duration; clock(); });
+  v.addEventListener('playing', () => { media.classList.remove('loading'); tick(); run(); });
+  v.addEventListener('waiting', () => media.classList.add('loading'));
+  ['canplay', 'loadeddata', 'seeked'].forEach(e => v.addEventListener(e, () => { media.classList.remove('loading'); clock(); draw(); }));
+  v.addEventListener('pause', clock);
+  // slider: the clip holds while it is dragged, and steps one frame per arrow key
+  range.addEventListener('input', () => { drag = true; load(); v.pause(); v.currentTime = +range.value; fill(); time.textContent = `${fmt(+range.value)} / ${fmt(v.duration)} s`; });
+  range.addEventListener('keydown', e => { if (e.key.startsWith('Arrow')) want = false; });   // a frame step holds the frame
+  range.addEventListener('change', () => { drag = false; sync(); });
+  bRate.onclick = () => { rate = (rate + 1) % RATES.length; v.playbackRate = v.defaultPlaybackRate = RATES[rate]; bRate.innerHTML = RATES[rate] + '&times;'; };
+  $('.b-full', root).onclick = () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (card.requestFullscreen) card.requestFullscreen().catch(() => {});
+    else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();   // iPhone: only the video itself can go full screen
+  };
+
+  function setClip(i, focus){
+    cur = (i + clips.length) % clips.length;
+    const stem = `assets/video/${o.prefix}${clips[cur][0]}`;
+    v.poster = still.src = stem + '.jpg'; v.dataset.src = stem + '.mp4';
+    range.value = 0; fill(); time.textContent = '0.0 / 0.0 s';
+    if (v.getAttribute('src')) load();                              // a clip was already loaded: swap now
+    $$('.tab', box).forEach((t, k) => {
+      t.classList.toggle('on', k === cur); t.setAttribute('aria-pressed', k === cur);
+      if (k === cur && focus){ const row = t.parentElement, a = t.getBoundingClientRect(), b = row.getBoundingClientRect();   // phone: bring the chip into its swipe row
+        row.scrollTo({left: row.scrollLeft + a.left - b.left - (b.width - a.width) / 2, behavior: CALM ? 'auto' : 'smooth'}); }
+    });
+    labels(); sync();
+    const nx = clips[(cur + 1) % clips.length]; new Image().src = `assets/video/${o.prefix}${nx[0]}.jpg`;   // next poster, ready for the switch
+  }
+  still.onload = draw;
+  function setClips(list){
+    clips = list;
+    const groups = [...new Set(clips.map(c => c[1]))];
+    box.innerHTML = groups.map(g => `<div class="row"><span class="grp">${g}</span><div class="chips">` +
+      clips.map((c, k) => c[1] === g ? `<button class="tab" type="button" data-k="${k}">${c[2]}</button>` : '').join('') + '</div></div>').join('');
+    $$('.tab', box).forEach(t => t.onclick = () => setClip(+t.dataset.k));
+    setClip(0);
+  }
+  $('.b-prev', root).onclick = () => setClip(cur - 1, true);
+  $('.b-next', root).onclick = () => setClip(cur + 1, true);
+
+  const api = {card, setVis(on){ vis = on; sync(); }, setClips};
+  viewers.push(api);
+  setShown(PHONE && o.phone ? o.phone : shown); setClips(clips);
+  return api;
+}
+
+viewer('vw-loco-base', {picker: 'loco-base-clips', prefix: 'lococmp_', clips: LOCO_BASE, cols: 3, rows: 2,
+  methods: [['Human (SOMA)'], ['EMR', 1], ['GMR'], ['UMR'], ['OmniRetarget'], ['SOMA-Retargeter']]});
+viewer('vw-loco-main', {picker: 'loco-vids', prefix: 'loco_', clips: LOCO_VIDS, cols: 3,
+  methods: [['Human (SOMA)'], ['Unitree G1', 1], ['Unitree H2', 1]]});
+// OmniRetarget was not run on ARCTIC (articulated objects): its column is empty there
+const dexView = viewer('vw-dex', {picker: 'dex-clips', prefix: '', clips: DEX.sharpa.clips, cols: 7, phone: [0, 1, 3],
+  methods: [['Human (MANO)'], ['EMR (HM)', 1], ['EMR (KP)', 1], ['AnyTeleop-P'], ['GeoRT'], ['TopoRetarget'], ['OmniRetarget']],
+  label: (i, clip) => i === 6 && clip[3] ? 'OmniRetarget (not supported on ARCTIC)' : ''});
+viewer('vw-hoi-main', {picker: 'hoi-clips', prefix: 'hoi_robots4_', clips: HOI, cols: 5, phone: [0, 1, 3],
+  methods: [['Human (SMPL-X, MANO)'], ['G1 + SHARPA Wave', 1], ['G1 + Dex5-1', 1], ['H2 + SHARPA Wave', 1], ['H2 + Dex5-1', 1]]});
+viewer('vw-hoi-base', {picker: 'hoi-base-clips', prefix: 'hoicmp_', clips: HOI_BASE, cols: 6, phone: [0, 1, 2],
+  methods: [['Human (SMPL-X, MANO)'], ['EMR', 1], ['HOI-Retarget'], ['OmniRetarget'], ['RoboKit'], ['OTRetarget (unofficial)']]});
+
+function setHand(h){
+  const d = DEX[h];
+  $$('#dex-hand .tab').forEach(t => { t.classList.toggle('on', t.dataset.hand === h); t.setAttribute('aria-pressed', t.dataset.hand === h); });
+  dexView.setClips(d.clips);
+  $('#dex-cap').textContent = d.cap;
+  $('#dex-table tbody').innerHTML = d.rows.map(r => `<tr${r[1] ? ' class="ours"' : ''}><td>${r[0]}</td>${r.slice(2).map(x => `<td>${x}</td>`).join('')}</tr>`).join('');
+}
+$$('#dex-hand .tab').forEach(t => t.onclick = () => setHand(t.dataset.hand));
+setHand('sharpa');
+
+/* ---------- videos load and play only while on screen ---------- */
+if ('IntersectionObserver' in window){
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    const vw = viewers.find(x => x.card === e.target);
+    if (vw) return vw.setVis(e.isIntersecting);
+    const v = e.target;
+    if (e.isIntersecting){ if (v.dataset.src && !v.src) v.src = v.dataset.src; v.play().catch(() => {}); }
+    else v.pause();
+  }), {rootMargin: '200px'});
+  viewers.forEach(x => io.observe(x.card));
+  $$('video[data-src]').filter(v => !v.closest('.vw-media')).forEach(v => io.observe(v));
+} else viewers.forEach(x => x.setVis(true));
+
+/* ---------- speed bars: linear scale within each task (single CPU thread, solve-only FPS from the paper tables) ---------- */
 // [name, FPS, ours, contact-aware]; contact-aware as in the paper (Table I: foot / hand contact; dexterous table column).
 const SPEED = {
   'bars-loco': [['EMR (SOMA)',1823,1,1],['EMR (SMPL-X)',1820,1,1],['GMR',665],['UMR',110],['SOMA-Retargeter',37],['OmniRetarget',4.5,0,1]],
@@ -493,18 +878,126 @@ const SPEED = {
 };
 Object.entries(SPEED).forEach(([id, rows]) => {
   const max = Math.max(...rows.map(r => r[1]));
-  document.getElementById(id).innerHTML = rows.map(([n,v,o,ca]) =>
-    `<div class="bar${o?' o':''}"><span class="name">${n}${ca?'':' *'}</span><div class="track"><div class="fill" style="width:${(100*v/max).toFixed(2)}%"></div></div><span class="v">${v.toLocaleString('en')}</span></div>`).join('');
+  document.getElementById(id).innerHTML = rows.map(([n,v,o,ca], i) =>
+    `<div class="bar${o?' o':''}"><span class="name">${n}${ca?'':' *'}</span><span class="v">${v.toLocaleString('en')}</span><div class="track"><div class="fill" style="--w:${(100*v/max).toFixed(2)}%;transition-delay:${i * 70}ms"></div></div></div>`).join('');
 });
 
-// Lazy videos: load and play only while on screen.
-const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
-  const v = e.target;
-  if (e.isIntersecting){ if (v.dataset.src && !v.src) v.src = v.dataset.src; v.play().catch(()=>{}); }
-  else v.pause();
-}), {rootMargin:'200px'}) : null;
-function observeVideos(){ if (io) document.querySelectorAll('video[data-src]').forEach(v => io.observe(v)); }
-observeVideos();
+/* ---------- reveal on scroll: headings and blocks ease in once; speed bars grow when reached ---------- */
+$$('section h2.sec, section > figure, section > .yt, section > video.demo, section > p.just, .news, .community img, .bib-box, .speed-card').forEach(e => e.classList.add('rv'));
+if ('IntersectionObserver' in window){
+  const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); seen.unobserve(e.target); } }), {rootMargin: '0px 0px -8% 0px'});
+  $$('.rv, .bars').forEach(e => seen.observe(e));
+} else $$('.rv, .bars').forEach(e => e.classList.add('in'));
+
+/* ---------- results: one task at a time; the page address keeps the task (#locomotion, #dexterous, #hoi, #speed) ---------- */
+const TASKS = {locomotion: 'p-loco', dexterous: 'p-dex', hoi: 'p-hoi', speed: 'p-speed'};
+const results = $('#results'), taskTabs = $$('.tabs[data-group="task"] .tab');
+let task = 'locomotion';
+function showTask(name, jump){
+  if (!TASKS[name]) return;
+  task = name;
+  taskTabs.forEach(t => { const on = t.dataset.task === name; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
+  $$('.pane').forEach(p => p.classList.toggle('on', p.id === TASKS[name]));
+  if (jump){ results.scrollIntoView({behavior: CALM ? 'auto' : 'smooth'}); history.replaceState(null, '', '#' + name); }
+  spy();
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-task]');
+  if (!a) return;
+  e.preventDefault(); showTask(a.dataset.task, !a.matches('.tabs[data-group="task"] .tab')); closeMenu();
+  if (a.matches('.tabs[data-group="task"] .tab')) history.replaceState(null, '', '#' + a.dataset.task);
+});
+// arrow keys move along the task tabs
+$('.tabs[data-group="task"]').addEventListener('keydown', e => {
+  const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+  if (!d) return;
+  const i = taskTabs.findIndex(t => t.dataset.task === task), n = taskTabs[(i + d + taskTabs.length) % taskTabs.length];
+  showTask(n.dataset.task); n.focus(); history.replaceState(null, '', '#' + n.dataset.task);
+});
+
+/* ---------- top bar: shown below the first screen; marks the section in view; a menu on narrow screens ---------- */
+const bar = $('#topbar'), links = $('#navLinks'), menuBtn = $('#menuBtn'), menuLbl = $('#menuLbl'), progress = $('#progress');
+// page sections in order, each with the top-bar entry it belongs to
+const SPY = [['news','news'],['v020','news'],['video','video'],['demo','video'],['abstract','abstract'],['method','method'],['results','task'],['community',''],['cite','cite']]
+  .map(([id, key]) => [document.getElementById(id), key]);
+function spy(){
+  const y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
+  bar.classList.toggle('show', y > innerHeight * .55);
+  progress.style.transform = `scaleX(${h > 0 ? Math.min(1, y / h) : 0})`;
+  let key = '';
+  for (const [el, k] of SPY) if (el.getBoundingClientRect().top <= 90) key = k;
+  if (h > 0 && y >= h - 4) key = 'cite';                          // the page end belongs to the last entry
+  let label = 'Sections';
+  $$('a', links).forEach(a => {
+    const on = key === 'task' ? a.dataset.task === task : !!key && a.dataset.spy === key;
+    a.classList.toggle('cur', on); on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+    if (on) label = a.textContent;
+  });
+  menuLbl.textContent = label;
+}
+let queued = false;
+addEventListener('scroll', () => { if (!queued){ queued = true; requestAnimationFrame(() => { queued = false; spy(); }); } }, {passive: true});
+addEventListener('resize', spy);
+function closeMenu(){ links.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); }
+menuBtn.onclick = () => menuBtn.setAttribute('aria-expanded', links.classList.toggle('open'));
+links.addEventListener('click', e => { if (e.target.closest('a')) closeMenu(); });
+document.addEventListener('click', e => { if (!e.target.closest('#topbar')) closeMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+if (TASKS[location.hash.slice(1)]){ showTask(location.hash.slice(1)); requestAnimationFrame(() => results.scrollIntoView()); }
+addEventListener('hashchange', () => { const n = location.hash.slice(1); if (TASKS[n]) showTask(n, true); });
+spy();
+
+/* ---------- news: the four latest items; one button opens the rest ---------- */
+{
+  const list = $('.news'), btn = $('#newsMore'), more = list.children.length - 4;
+  if (more > 0){
+    btn.hidden = false;
+    const set = open => { list.classList.toggle('all', open); btn.setAttribute('aria-expanded', open); btn.textContent = open ? 'Show fewer' : `Show ${more} earlier update${more > 1 ? 's' : ''}`; };
+    btn.onclick = () => set(!list.classList.contains('all'));
+    set(false);
+  } else list.classList.add('all');
+}
+
+/* ---------- method figure: opens enlarged in the page on wide screens (a phone opens the image itself, to pinch-zoom) ---------- */
+{
+  const dlg = $('#zoom'), img = $('img', dlg);
+  $$('a.zoomable').forEach(a => a.addEventListener('click', e => {
+    if (!dlg.showModal || innerWidth < 900) return;
+    e.preventDefault(); img.src = a.href; img.alt = $('img', a).alt; dlg.showModal();
+  }));
+  dlg.addEventListener('click', () => dlg.close());
+}
+
+/* ---------- table column names: definition on hover, keyboard focus or tap ---------- */
+{
+  const tip = $('#tip');
+  let owner = null;
+  const hide = () => { tip.classList.remove('on'); owner = null; };
+  const show = th => {
+    owner = th; tip.innerHTML = th.dataset.tip; tip.classList.add('on');
+    const r = th.getBoundingClientRect(), w = tip.offsetWidth;
+    tip.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + scrollX + 'px';
+    // above the column name, so the numbers below stay readable; below it when there is no room
+    const up = r.top - tip.offsetHeight - 8;
+    tip.style.top = (up > 58 ? up : r.bottom + 8) + scrollY + 'px';
+  };
+  $$('th[data-tip]').forEach(th => {
+    th.addEventListener('mouseenter', () => show(th)); th.addEventListener('mouseleave', hide);
+    th.addEventListener('focus', () => show(th)); th.addEventListener('blur', hide);
+    th.addEventListener('click', e => { e.stopPropagation(); owner === th && !th.matches(':hover') ? hide() : show(th); });
+  });
+  document.addEventListener('click', hide);
+  $$('.tbl-wrap').forEach(w => w.addEventListener('scroll', hide, {passive: true}));
+}
+
+/* ---------- citation: copy button ---------- */
+$('#bibCopy').onclick = async e => {
+  const btn = e.currentTarget, text = $('#bibText').textContent;
+  try { await navigator.clipboard.writeText(text); }
+  catch { const r = document.createRange(); r.selectNodeContents($('#bibText')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); s.removeAllRanges(); }
+  btn.textContent = 'Copied'; btn.classList.add('done');
+  setTimeout(() => { btn.textContent = 'Copy BibTeX'; btn.classList.remove('done'); }, 1600);
+};
 </script>
 </body>
 </html>
