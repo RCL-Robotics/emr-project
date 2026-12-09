@@ -78,7 +78,7 @@ p.just{text-align:justify}
 figure{margin:0}
 figcaption{font-size:var(--fs-small);line-height:1.5;color:var(--ink-soft);margin-top:8px;text-align:justify}
 .fig-card{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:10px}
-.fig-card img{display:block;width:100%}
+.fig-card img,.fig-card video{display:block;width:100%;height:auto;border-radius:4px}
 
 /* tabs */
 .tabs{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
@@ -192,11 +192,23 @@ footer{text-align:center;color:var(--ink-soft);font-size:var(--fs-small);padding
 <section class="wrap narrow" id="news">
   <h2 class="sec">News</h2>
   <ul class="news">
+    <li><b>2026-12-09</b><a href="https://github.com/Beat-in-our-hearts/EMR/releases/tag/v0.2.0" target="_blank" rel="noopener">EMR v0.2.0</a> released: rewritten solvers &amp; evaluators (3&ndash;40&times; faster on 1 CPU core), BrainCo Revo2 hand &amp; locomotion <code>--window-repair</code>.</li>
+    <li><b>2026-12-08</b><a href="https://github.com/Beat-in-our-hearts/EMR/releases/tag/v0.1.9.2" target="_blank" rel="noopener">EMR v0.1.9.2</a>: <code>0.1.x</code> stable release with default jitter fixes (use <code>release/0.1</code> to reproduce the paper tables).</li>
+    <li><b>2026-12-07</b><a href="https://github.com/Beat-in-our-hearts/EMR/releases/tag/v0.1.8" target="_blank" rel="noopener">EMR v0.1.8</a>: expanded to 12 humanoids (Unitree G1/H2, Tien Kung 3.0, AgiBot X2/A3, Booster K1/T1, RoboParty RP1, LimX Oli, Fourier N1, EngineAI PM01/T800) and 6 robot hands (+ Wuji Hand 2.2, RP Hand, Linker Hand L20/O6).</li>
+    <li><b>2026-12-05</b><a href="https://github.com/Beat-in-our-hearts/EMR/releases/tag/v0.1.6" target="_blank" rel="noopener">EMR v0.1.6</a>: real-time causal streaming <a href="https://github.com/Beat-in-our-hearts/EMR/blob/main/docs/TELEOP.md" target="_blank" rel="noopener">teleoperation</a> and Linux / macOS Apple Silicon / Windows support.</li>
     <li><b>2026-12-03</b>Video on <a href="https://youtu.be/x8dq0EiZ_So" target="_blank" rel="noopener">YouTube</a>.</li>
     <li><b>2026-12-03</b>Paper on <a href="https://arxiv.org/abs/2612.03948" target="_blank" rel="noopener">arXiv</a>.</li>
     <li><b>2026-12-02</b>Code released: <a href="https://github.com/Beat-in-our-hearts/EMR/releases/tag/v0.1.0" target="_blank" rel="noopener">EMR v0.1.0</a> with locomotion, dexterous and HOI retargeting, evaluation and benchmark splits.</li>
     <li><b>2026-11-24</b>Retargeted demo motions on <a href="https://huggingface.co/datasets/seu-zuxing/EMR-Demo" target="_blank" rel="noopener">Hugging Face</a>.</li>
   </ul>
+</section>
+
+<section class="wrap" id="v020">
+  <h2 class="sec">EMR v0.2.0: Speed &amp; Expanded Robot Support</h2>
+  <figure class="fig-card">
+    <video muted loop playsinline controls preload="none" poster="assets/img/v020_speed_boom_poster.jpg" data-src="assets/video/v020_speed_boom.mp4" aria-label="Animated comparison showing EMR v0.2.0 exceeding the v0.1.0 scale across locomotion (3.6x), dexterous manipulation (1.3x / 1.7x) and whole-body HOI (3.7x) on one CPU thread"></video>
+    <figcaption><a href="https://github.com/Beat-in-our-hearts/EMR/releases/tag/v0.2.0" target="_blank" rel="noopener">EMR v0.2.0</a> rewrites the solvers, geometry and evaluators for 3&ndash;40&times; single-core speed-ups and now supports <b>12 humanoids</b>, <b>7 dexterous hands</b> (including BrainCo Revo2), <b>5 whole-body HOI combinations</b> and causal streaming teleoperation across Linux, macOS (Apple Silicon) and Windows. The benchmark tables and comparison videos below correspond to the paper's <code>0.1.x</code> baseline; check out <a href="https://github.com/Beat-in-our-hearts/EMR/releases/tag/v0.1.9.2" target="_blank" rel="noopener">v0.1.9.2</a> (<code>release/0.1</code>) to reproduce the paper tables.</figcaption>
+  </figure>
 </section>
 
 <section class="wrap narrow">
@@ -329,7 +341,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:var(--fs-small);padding
 <!-- ============ SPEED ============ -->
 <section class="wrap pane" id="p-speed">
   <h2 class="sec">Speed</h2>
-  <p class="speed-note">Solve-only frames per second on one CPU thread; bars to scale (linear) within each task. * not contact-aware: no contact or collision geometry in the solve.</p>
+  <p class="speed-note">Paper tables (<code>v0.1.x</code>): solve-only frames per second on one CPU thread; bars to scale (linear) within each task. * not contact-aware: no contact or collision geometry in the solve. See <a href="#v020">EMR v0.2.0</a> above for the latest 3&ndash;40&times; single-core speed-ups.</p>
   <h3 class="sub">Locomotion: frames per second, LAFAN1, Unitree G1</h3>
   <div class="bars" id="bars-loco"></div>
   <h3 class="sub">Dexterous hands: frames per second, GRAB, SHARPA Wave</h3>
@@ -353,7 +365,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:var(--fs-small);padding
   year    = {2026}
 }</pre>
 </section>
-<footer></footer>
+<footer>Motion Data by Bones Studio (BONES-SEED showcase clips) &middot; Code released under <a href="https://github.com/Beat-in-our-hearts/EMR/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0</a>.</footer>
 
 <script>
 // Tabs for the task panes.
